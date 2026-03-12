@@ -56,6 +56,58 @@ async function fetchCases() {
     }
 }
 
+async function trackNewCase() {
+    const input = document.getElementById('newReceiptInput');
+    const receipt = input.value.trim();
+
+    if (!receipt) {
+        alert("Please enter a receipt number.");
+        return;
+    }
+
+    // Show Modal Loading State
+    const modal = document.getElementById('addCaseModal');
+    document.getElementById('addCaseReceiptLoading').innerText = receipt;
+    document.getElementById('addCaseLoading').style.display = 'block';
+    document.getElementById('addCaseResult').style.display = 'none';
+    document.getElementById('addCaseFooter').style.display = 'none';
+    modal.classList.add('active');
+
+    try {
+        const res = await fetch('/api/cases/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ receipt_number: receipt })
+        });
+
+        const data = await res.json();
+
+        if (data.error) {
+            alert(data.error);
+            modal.classList.remove('active');
+            return;
+        }
+
+        // Show Modal Result State
+        document.getElementById('addCaseLoading').style.display = 'none';
+        document.getElementById('addCaseResult').style.display = 'block';
+        document.getElementById('addCaseFooter').style.display = 'flex';
+
+        const caseData = data.case;
+        document.getElementById('addCaseReceiptResult').innerText = caseData.receipt_number;
+        const badge = document.getElementById('addCaseStatusBadge');
+        badge.className = `status-badge ${getStatusClass(caseData.status_title)}`;
+        badge.innerText = caseData.status_title;
+        document.getElementById('addCaseDescResult').innerHTML = caseData.status_desc;
+
+        input.value = '';
+
+    } catch (e) {
+        alert("Error tracking case: " + e.message);
+        modal.classList.remove('active');
+    }
+}
+
 // Modal Logic
 function openAr11Modal(receiptNumber) {
     document.getElementById('modalReceiptDisplay').innerText = receiptNumber;
@@ -73,14 +125,26 @@ function openAr11Modal(receiptNumber) {
 }
 
 function setupModal() {
+    // AR-11 Modal
     document.getElementById('closeModal').addEventListener('click', closeModal);
     document.getElementById('cancelModal').addEventListener('click', closeModal);
-
     document.getElementById('deployAgentBtn').addEventListener('click', startAgentStream);
+
+    // Add Case Modal
+    document.getElementById('closeAddCaseModal').addEventListener('click', closeAddCaseModal);
+    document.getElementById('cancelAddCaseModal').addEventListener('click', closeAddCaseModal);
+    document.getElementById('confirmAddCaseBtn').addEventListener('click', async () => {
+        closeAddCaseModal();
+        await fetchCases(); // Reload the table
+    });
 }
 
 function closeModal() {
     document.getElementById('ar11Modal').classList.remove('active');
+}
+
+function closeAddCaseModal() {
+    document.getElementById('addCaseModal').classList.remove('active');
 }
 
 function appendToTerminal(message) {

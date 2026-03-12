@@ -4,8 +4,9 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from backend.services.uscis import fetch_all_cases
+from backend.services.uscis import fetch_all_cases, fetch_single_case, get_token, add_case_to_mock
 from backend.services.tinyfish import stream_ar11_agent
+import asyncio
 
 # Determine path robustly
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -81,6 +82,46 @@ async def api_get_cases():
         decorated_cases.append(case)
         
     return {"cases": decorated_cases}
+
+@app.post("/api/cases/add")
+async def api_add_case(request: Request):
+    """
+    JSON Endpoint to fetch a single live case from the USCIS Sandbox API
+    """
+    body = await request.json()
+    receipt = body.get("receipt_number", "").strip()
+    if not receipt:
+        return {"error": "Receipt number required"}
+    
+    # Hit the live API for this single ad-hoc addition
+    token = await asyncio.to_thread(get_token)
+    if not token:
+         return {"error": "USCIS Auth Failed"}
+         
+    res = await asyncio.to_thread(fetch_single_case, token, receipt)
+    
+    if res and 'case_status' in res:
+        cs = res['case_status']
+        case = {
+            "receipt_number": receipt,
+            "form_type": cs.get('formType', 'Unknown'),
+            "status_title": cs.get('current_case_status_text_en', 'Unknown'),
+            "status_desc": cs.get('current_case_status_desc_en', ''),
+            "submitted_date": cs.get('submittedDate', '')
+        }
+    else:
+        case = {
+            "receipt_number": receipt,
+            "form_type": "Unknown",
+            "status_title": "Api Error",
+            "status_desc": "Could not fetch status from USCIS.",
+            "submitted_date": ""
+        }
+        
+    add_case_to_mock(case)
+    
+    case["action"] = get_agent_action_metadata(case["status_title"])
+    return {"case": case}
 
 @app.get("/api/action/ar11/stream")
 async def api_action_ar11_stream(request: Request, receipt: str, old_addr: str, new_addr: str):

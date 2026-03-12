@@ -1,5 +1,12 @@
 [
     {
+        "receipt_number": "LIN9999106501",
+        "form_type": "I-130",
+        "status_title": "Case Was Received",
+        "status_desc": "On September 5, 2023, we received your Form I-130, Petition for Alien Relative, Receipt Number LIN9999106501, and sent you the receipt notice that describes how we will process your case. Please follow the instructions in the notice. If you have any questions, visit the USCIS Contact Center webpage at <a href=\"https://www.uscis.gov/contactcenter\" target=\"_blank\">www.uscis.gov/contactcenter</a>. If you move, go to <a href=\"https://www.uscis.gov/addresschange\" target=\"_blank\">www.uscis.gov/addresschange</a> to give us your new mailing address.",
+        "submitted_date": "09-05-2023 14:28:47"
+    },
+    {
         "receipt_number": "EAC9999103403",
         "form_type": "I-130",
         "status_title": "Case Was Approved",
@@ -144,13 +151,6 @@
         "form_type": "I-130",
         "status_title": "Travel Document Was Mailed But I Did Not Receive It",
         "status_desc": "On September 5, 2023, we produced and mailed your travel document for Receipt Number EAC9999103432, to the address you gave to us and the Post Office has not returned it. If you do not receive your travel document by October 5, 2023, please go to <a href=\"https://egov.uscis.gov/e-request/\" target=\"_blank\">www.uscis.gov/e-request</a> to request the travel document be mailed to you. If you move, go to <a href=\"https://www.uscis.gov/addresschange\" target=\"_blank\">www.uscis.gov/addresschange</a> to give us your new mailing address.",
-        "submitted_date": "2023-09-05"
-    },
-    {
-        "receipt_number": "LIN9999106501",
-        "form_type": "I-130",
-        "status_title": "Case Was Received",
-        "status_desc": "On September 5, 2023, we received your Form I-130, Petition for Alien Relative, Receipt Number LIN9999106501, and sent you the receipt notice that describes how we will process your case. Please follow the instructions in the notice. If you have any questions, visit the USCIS Contact Center webpage at <a href=\"https://www.uscis.gov/contactcenter\" target=\"_blank\">www.uscis.gov/contactcenter</a>. If you move, go to <a href=\"https://www.uscis.gov/addresschange\" target=\"_blank\">www.uscis.gov/addresschange</a> to give us your new mailing address.",
         "submitted_date": "2023-09-05"
     },
     {

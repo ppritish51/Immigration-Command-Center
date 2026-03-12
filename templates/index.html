@@ -27,9 +27,17 @@
     </header>
 
     <main>
-        <div class="dashboard-header">
-            <h1>Firm Caseload Tracker</h1>
-            <p>Live orchestrated USCIS data and TinyFish Agent automations.</p>
+        <div class="dashboard-header"
+            style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <h1>Firm Caseload Tracker</h1>
+                <p>Live orchestrated USCIS data and TinyFish Agent automations.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="newReceiptInput" placeholder="Enter Receipt # (e.g. LIN9999106501)"
+                    style="padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(255,255,255,0.03); color: white; width: 250px;">
+                <button class="btn btn-primary" id="trackNewCaseBtn" onclick="trackNewCase()">Track Case</button>
+            </div>
         </div>
 
         <div class="panel">
@@ -103,6 +111,50 @@
                     </svg>
                     Deploy Agent
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Case Modal -->
+    <div class="modal-overlay" id="addCaseModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Fetching Case Details</h2>
+                <button class="close-btn" id="closeAddCaseModal">&times;</button>
+            </div>
+
+            <!-- Loading State -->
+            <div class="modal-body" id="addCaseLoading" style="text-align: center; padding: 40px 20px;">
+                <div class="spinner"
+                    style="width: 40px; height: 40px; border-width: 4px; border-top-color: var(--primary-color); margin: 0 auto 20px;">
+                </div>
+                <h3 style="color: white; margin-bottom: 8px;">Querying USCIS Sandbox API...</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Connecting to federal databases to retrieve
+                    live status for receipt <strong id="addCaseReceiptLoading" style="color: white;">---</strong></p>
+            </div>
+
+            <!-- Result State -->
+            <div class="modal-body" id="addCaseResult" style="display: none;">
+                <div
+                    style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                        <div>
+                            <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 4px;">Receipt
+                                Number</div>
+                            <strong id="addCaseReceiptResult" style="color: white; font-size: 1.1rem;">---</strong>
+                        </div>
+                        <span id="addCaseStatusBadge" class="status-badge status-pending">---</span>
+                    </div>
+                    <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 4px;">Details</div>
+                    <p id="addCaseDescResult" style="color: var(--text-primary); font-size: 0.9rem; line-height: 1.5;">
+                    </p>
+                </div>
+            </div>
+
+            <div class="modal-footer" id="addCaseFooter" style="display: none;">
+                <button class="btn btn-secondary" id="cancelAddCaseModal">Cancel</button>
+                <button class="btn btn-primary" id="confirmAddCaseBtn">Add to Tracker Workspace</button>
             </div>
         </div>
     </div>
