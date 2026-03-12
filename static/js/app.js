@@ -1,0 +1,163 @@
+document.addEventListener('DOMContentLoaded', () => {
+    fetchCases();
+    setupModal();
+});
+
+// Determine pure CSS classes based on textual status
+function getStatusClass(title) {
+    const t = title.toLowerCase();
+    if (t.includes('error') || t.includes('not receive') || t.includes('returned') || t.includes('destroyed') || t.includes('revoke')) return 'status-error';
+    if (t.includes('approved') || t.includes('mailed') || t.includes('delivered')) return 'status-approved';
+    return 'status-pending';
+}
+
+async function fetchCases() {
+    try {
+        const res = await fetch('/api/cases');
+        const data = await res.json();
+        const tbody = document.getElementById('casesBody');
+        tbody.innerHTML = '';
+
+        data.cases.forEach(c => {
+            const tr = document.createElement('tr');
+
+            // Build Button HTML
+            let actionHtml = '';
+            if (c.action.active) {
+                actionHtml = `<button class="btn btn-primary" onclick="openAr11Modal('${c.receipt_number}')">${c.action.label}</button>`;
+            } else {
+                actionHtml = `
+                <div class="tooltip-container">
+                    <button class="btn btn-disabled">${c.action.label}</button>
+                    <span class="tooltip">${c.action.tooltip}</span>
+                </div>`;
+            }
+
+            tr.innerHTML = `
+                <td>
+                    <div class="receipt-no">${c.receipt_number}</div>
+                    <div class="form-type">${c.form_type}</div>
+                </td>
+                <td>
+                    <span class="status-badge ${getStatusClass(c.status_title)}">${c.status_title}</span>
+                </td>
+                <td style="color: var(--text-secondary); font-size: 0.85rem; max-width: 300px;">
+                    ${c.status_desc.substring(0, 100)}${c.status_desc.length > 100 ? '...' : ''}
+                </td>
+                <td style="text-align: right;">
+                    ${actionHtml}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+    } catch (e) {
+        document.getElementById('casesBody').innerHTML = `<tr><td colspan="4" style="color: red; text-align:center;">Error fetching cases: ${e}</td></tr>`;
+    }
+}
+
+// Modal Logic
+function openAr11Modal(receiptNumber) {
+    document.getElementById('modalReceiptDisplay').innerText = receiptNumber;
+    document.getElementById('modalReceiptInput').value = receiptNumber;
+
+    // Reset state
+    document.getElementById('modalSetup').style.display = 'block';
+    document.getElementById('modalExecution').style.display = 'none';
+    document.getElementById('modalFooter').style.display = 'flex';
+    document.getElementById('terminal').innerHTML = '';
+    document.getElementById('terminal').style.display = 'none';
+
+    // Show Modal
+    document.getElementById('ar11Modal').classList.add('active');
+}
+
+function setupModal() {
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('cancelModal').addEventListener('click', closeModal);
+
+    document.getElementById('deployAgentBtn').addEventListener('click', startAgentStream);
+}
+
+function closeModal() {
+    document.getElementById('ar11Modal').classList.remove('active');
+}
+
+function appendToTerminal(message) {
+    const terminal = document.getElementById('terminal');
+    terminal.style.display = 'block';
+    const line = document.createElement('div');
+    line.className = 'terminal-line';
+
+    const time = new Date().toLocaleTimeString('en-US', { hour12: false, hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    line.innerHTML = `<span class="terminal-status">[${time}]</span> ${message}`;
+    terminal.appendChild(line);
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+async function startAgentStream() {
+    // Switch UI to execution mode
+    document.getElementById('modalSetup').style.display = 'none';
+    document.getElementById('modalExecution').style.display = 'block';
+    document.getElementById('modalFooter').style.display = 'none';
+
+    const receipt = document.getElementById('modalReceiptInput').value;
+    const oldAddr = encodeURIComponent(document.getElementById('oldAddress').value);
+    const newAddr = encodeURIComponent(document.getElementById('newAddress').value);
+
+    appendToTerminal("Initializing agent deployment vector...");
+
+    try {
+        // We use EventSource wrapper around the GET streaming endpoint
+        // For POST SSE, fetch API stream reader is better
+        const url = `/api/action/ar11/stream?receipt=${receipt}&old_addr=${oldAddr}&new_addr=${newAddr}`;
+
+        const response = await fetch(url, { method: 'GET' });
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) {
+                appendToTerminal("✅ Execution Complete. Connection Closed.");
+                break;
+            }
+            const chunk = decoder.decode(value, { stream: true });
+            // Standard SSE splits by \n\n
+            const events = chunk.split('\n\n');
+            events.forEach(event => {
+                if (event.startsWith('data: ')) {
+                    const dataStr = event.substring(6);
+                    try {
+                        const parsed = JSON.parse(dataStr);
+                        if (parsed.status) {
+                            appendToTerminal(`> ${parsed.status}`);
+                        } else if (parsed.result) {
+                            appendToTerminal(`> [RESULT]: ${JSON.stringify(parsed.result)}`);
+                            if (parsed.screenshot_url) {
+                                appendToTerminal(`> Screenshot captured: <a href="${parsed.screenshot_url}" target="_blank" style="color:cyan;">[View]</a>`);
+                            }
+                        } else if (parsed.error) {
+                            appendToTerminal(`[ERROR]: ${parsed.error}`);
+                            line.style.color = '#ef4444';
+                        }
+                    } catch (e) {
+                        // raw or unparseable event
+                        if (dataStr.trim().length > 0) {
+                            appendToTerminal(`> ${dataStr}`);
+                        }
+                    }
+                }
+            });
+        }
+    } catch (e) {
+        appendToTerminal(`[FATAL ERROR]: ${e}`);
+    }
+
+    // Once done, let user close
+    setTimeout(() => {
+        document.getElementById('modalFooter').style.display = 'flex';
+        document.getElementById('cancelModal').innerText = "Close Window";
+        document.getElementById('deployAgentBtn').style.display = 'none';
+    }, 1000);
+}

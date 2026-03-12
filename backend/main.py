@@ -1,0 +1,99 @@
+import os
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from backend.services.uscis import fetch_all_cases
+from backend.services.tinyfish import stream_ar11_agent
+
+# Determine path robustly
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+app = FastAPI(title="Immigration Command Center")
+
+# Mount Static Files (CSS, JS, Images)
+app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
+
+# Mount Templates
+templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
+
+
+def get_agent_action_metadata(status_title: str):
+    """
+    Helper function to determine UI button state based on the exact USCIS Case Status
+    """
+    if "Document Was Mailed But I Did Not Receive It" in status_title or "Returned" in status_title:
+        return {
+            "label": "File AR-11 Address Change",
+            "active": True,
+            "action_id": "ar11",
+            "tooltip": "Deploy Agent to file Form AR-11 dynamically"
+        }
+    elif "Approved" in status_title:
+        return {
+            "label": "Download Notice (Upcoming)",
+            "active": False,
+            "action_id": "download_notice",
+            "tooltip": "Agent will securely log into USCIS to download the I-797 PDF"
+        }
+    elif "Travel Authorization" in status_title:
+        return {
+            "label": "Fetch I-94 (Upcoming)",
+            "active": False,
+            "action_id": "fetch_i94",
+            "tooltip": "Agent will navigate CBP portal to extract electronic I-94 records"
+        }
+    elif "Card Was Mailed" in status_title:
+        return {
+            "label": "Track USPS Claim (Upcoming)",
+            "active": False,
+            "action_id": "usps_claim",
+            "tooltip": "Agent will track exact postal routes and file missing mail claims"
+        }
+    else:
+        return {
+            "label": "No Action Needed",
+            "active": False,
+            "action_id": "none",
+            "tooltip": "Case is pending normal processing"
+        }
+
+@app.get("/", response_class=HTMLResponse)
+async def home(request: Request):
+    """
+    The Lawyer Master Dashboard
+    """
+    return templates.TemplateResponse("index.html", {"request": request})
+
+@app.get("/api/cases")
+async def api_get_cases():
+    """
+    JSON Endpoint to fetch the firm's caseload
+    """
+    cases = await fetch_all_cases()
+    
+    # Decorate cases with UI action metadata before sending to frontend
+    decorated_cases = []
+    for case in cases:
+        action_meta = get_agent_action_metadata(case["status_title"])
+        case["action"] = action_meta
+        decorated_cases.append(case)
+        
+    return {"cases": decorated_cases}
+
+@app.get("/api/action/ar11/stream")
+async def api_action_ar11_stream(request: Request, receipt: str, old_addr: str, new_addr: str):
+    """
+    SSE Endpoint that streams the TinyFish Agent progress back to the UI
+    """
+    return StreamingResponse(
+        stream_ar11_agent(receipt, old_addr, new_addr, request),
+        media_type="text/event-stream"
+    )
+
+if __name__ == "__main__":
+    import uvicorn
+    # Make sure we run from the correct directory so paths align
+    cwd = os.path.dirname(BASE_DIR)
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True, reload_dirs=[cwd])
