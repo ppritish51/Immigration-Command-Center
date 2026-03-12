@@ -130,7 +130,18 @@ async function startAgentStream() {
                     const dataStr = event.substring(6);
                     try {
                         const parsed = JSON.parse(dataStr);
-                        if (parsed.status) {
+                        if (parsed.type === "PROGRESS") {
+                            // Extract the text content from the progress event if it's there
+                            const purpose = parsed.purpose || parsed.status || "Executing step...";
+                            appendToTerminal(`> [PROGRESS] ${purpose}`);
+                        } else if (parsed.type === "HEARTBEAT") {
+                            // Optional: show soft heartbeat or ignore
+                            // appendToTerminal(`> [Heartbeat] Keep-alive received.`);
+                        } else if (parsed.type === "STREAMING_URL") {
+                            appendToTerminal(`> [STREAM] Connecting to agent video stream...`);
+                        } else if (parsed.type === "RESULT") {
+                            appendToTerminal(`> [RESULT]: ${JSON.stringify(parsed)}`);
+                        } else if (parsed.status) {
                             appendToTerminal(`> ${parsed.status}`);
                         } else if (parsed.result) {
                             appendToTerminal(`> [RESULT]: ${JSON.stringify(parsed.result)}`);
@@ -140,6 +151,9 @@ async function startAgentStream() {
                         } else if (parsed.error) {
                             appendToTerminal(`[ERROR]: ${parsed.error}`);
                             line.style.color = '#ef4444';
+                        } else {
+                            // Catch all for debugging
+                            appendToTerminal(`> [API]: ${dataStr}`);
                         }
                     } catch (e) {
                         // raw or unparseable event
