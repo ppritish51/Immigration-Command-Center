@@ -38,7 +38,7 @@ async def stream_ar11_agent(receipt_number: str, old_address: str, new_address: 
     """
     
     payload = {
-         "url": "https://egov.uscis.gov/coa/displayCOAForm.do", # Or general USCIS tracking page
+         "url": "https://www.uscis.gov/addresschange",
          "goal": goal
     }
 
@@ -88,7 +88,7 @@ async def stream_erequest_agent(receipt_number: str, g28_name: str, request: Req
     """
     
     payload = {
-         "url": "https://egov.uscis.gov/e-request/displayNDOForm.do", # USCIS Non-Delivery page
+         "url": "https://egov.uscis.gov/e-request/Intro.do",
          "goal": goal
     }
 
