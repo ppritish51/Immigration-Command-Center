@@ -31,7 +31,16 @@ async def stream_ar11_agent(receipt_number: str, old_address: str, new_address: 
     4. The old address is: {old_address}.
     5. The new address is: {new_address}.
     6. Fill all necessary fields as required. 
-    7. Capture a screenshot of the final filled form before submission.
+    
+    # --- NEW MANUAL PAUSE CONTROLS ---
+    SECURITY REVIEW PROTOCOL:
+    If you encounter a website security check or verification screen, DO NOT click or attempt to solve it. 
+    Instead, output {{"status": "Waiting for Human to complete verification in the video stream..."}} and do absolutely nothing. Wait indefinitely until the verification disappears from the page before resuming your tasks.
+    
+    SUBMIT PROTOCOL:
+    Once all fields are completely filled out, DO NOT click the final 'Submit' button yourself. 
+    Instead, output {{"status": "READY FOR HUMAN REVIEW. Please verify the form and manually click Submit in the video stream."}}. 
+    Do absolutely nothing and wait indefinitely. Only capture your final screenshot and exit after you detect that a human has clicked submit and the Success page has loaded.
     
     As you proceed, output continuous status updates in JSON: {{"status": "Connecting to USCIS..."}}, {{"status": "Filling Old Address..."}}, etc.
     Respond with a final JSON result: {{"result": "Success", "screenshot_url": "<url_if_any>"}}
@@ -80,8 +89,17 @@ async def stream_erequest_agent(receipt_number: str, g28_name: str, request: Req
     2. Read any warnings and proceed to the 'Non-Delivery of Card' form.
     3. The receipt number for the missing document is: {receipt_number}.
     4. Fill all necessary fields as required, representing the law firm '{g28_name}'.
-    5. Bypass any CAPTCHA or security checks.
-    6. Capture a screenshot of the final filled form before submission.
+    5. Pause for any security checks.
+    
+    # --- NEW MANUAL PAUSE CONTROLS ---
+    SECURITY REVIEW PROTOCOL:
+    If you encounter a website security check or verification screen, DO NOT click or attempt to solve it. 
+    Instead, output {{"status": "Waiting for Human to complete verification in the video stream..."}} and do absolutely nothing. Wait indefinitely until the verification disappears from the page before resuming your tasks.
+    
+    SUBMIT PROTOCOL:
+    Once all fields are completely filled out, DO NOT click the final 'Submit' button yourself. 
+    Instead, output {{"status": "READY FOR HUMAN REVIEW. Please verify the form and manually click Submit in the video stream."}}. 
+    Do absolutely nothing and wait indefinitely. Only capture your final screenshot and exit after you detect that a human has clicked submit and the Success page has loaded.
     
     As you proceed, output continuous status updates in JSON: {{"status": "Navigating to e-Request..."}}, etc.
     Respond with a final JSON result: {{"result": "Success", "screenshot_url": "<url_if_any>"}}
@@ -125,10 +143,15 @@ async def stream_usps_agent(receipt_number: str, tracking_number: str, request: 
     
     1. Navigate to USPS.com.
     2. Enter tracking number: {tracking_number} into the search field. (USCIS Receipt for context: {receipt_number}).
-    3. Bypass any intercepting modals or security layers.
+    3. Pause for any intercepting modals or security layers.
     4. Extract the current delivery status, date, and location.
     5. Find out if the package was left with an individual or in a mailbox.
     6. Capture a screenshot of the delivery confirmation.
+
+    # --- NEW MANUAL PAUSE CONTROLS ---
+    SECURITY REVIEW PROTOCOL:
+    If you encounter a website security check or verification screen, DO NOT click or attempt to solve it. 
+    Instead, output {{"status": "Waiting for Human to complete verification in the video stream..."}} and do absolutely nothing. Wait indefinitely until the verification disappears from the page before resuming your tasks.
     
     As you proceed, output continuous status updates in JSON: {{"status": "Querying Tracking ID..."}}, etc.
     Respond with a final JSON result: {{"result": "Package status details...", "screenshot_url": "<url_if_any>"}}

@@ -453,3 +453,14 @@ async function startUspsAgent() {
         document.getElementById('deployUspsBtn').style.display = 'none';
     }, 1000);
 }
+
+function toggleFullscreen(frameId) {
+    const iframe = document.getElementById(frameId);
+    if (iframe.requestFullscreen) {
+        iframe.requestFullscreen();
+    } else if (iframe.webkitRequestFullscreen) { /* Safari */
+        iframe.webkitRequestFullscreen();
+    } else if (iframe.msRequestFullscreen) { /* IE11 */
+        iframe.msRequestFullscreen();
+    }
+}
