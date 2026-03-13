@@ -119,6 +119,8 @@ function openAr11Modal(receiptNumber) {
     document.getElementById('modalFooter').style.display = 'flex';
     document.getElementById('terminal').innerHTML = '';
     document.getElementById('terminal').style.display = 'none';
+    document.getElementById('agentStreamContainer').style.display = 'none';
+    document.getElementById('agentStreamFrame').src = '';
 
     // Show Modal
     document.getElementById('ar11Modal').classList.add('active');
@@ -203,6 +205,10 @@ async function startAgentStream() {
                             // appendToTerminal(`> [Heartbeat] Keep-alive received.`);
                         } else if (parsed.type === "STREAMING_URL") {
                             appendToTerminal(`> [STREAM] Connecting to agent video stream...`);
+                            if (parsed.streamingUrl) {
+                                document.getElementById('agentStreamContainer').style.display = 'block';
+                                document.getElementById('agentStreamFrame').src = parsed.streamingUrl;
+                            }
                         } else if (parsed.type === "RESULT") {
                             appendToTerminal(`> [RESULT]: ${JSON.stringify(parsed)}`);
                         } else if (parsed.status) {
