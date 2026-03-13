@@ -24,7 +24,18 @@ async function fetchCases() {
             // Build Button HTML
             let actionHtml = '';
             if (c.action.active) {
-                actionHtml = `<button class="btn btn-primary" onclick="openAr11Modal('${c.receipt_number}')">${c.action.label}</button>`;
+                if (c.action.action_id === 'ar11') {
+                    actionHtml = `<button class="btn btn-primary" onclick="openAr11Modal('${c.receipt_number}')">${c.action.label}</button>`;
+                } else if (c.action.action_id === 'e_request') {
+                    actionHtml = `<button class="btn btn-warning" onclick="openERequestModal('${c.receipt_number}')">${c.action.label}</button>`;
+                } else if (c.action.action_id === 'usps_track') {
+                    // Extract tracking number from status desc or use a mock fallback
+                    const trackingMatch = c.status_desc.match(/tracking number assigned is ([a-zA-Z0-9]+)/i);
+                    let trackingNumber = trackingMatch ? trackingMatch[1] : '920559016491731';
+                    // The mock data actually uses "1" as the tracking number, so map it to something realistic looking
+                    if (trackingNumber === '1') trackingNumber = '940010920556853';
+                    actionHtml = `<button class="btn btn-success" onclick="openUspsModal('${c.receipt_number}', '${trackingNumber}')">${c.action.label}</button>`;
+                }
             } else {
                 actionHtml = `
                 <div class="tooltip-container">
@@ -132,6 +143,16 @@ function setupModal() {
     document.getElementById('cancelModal').addEventListener('click', closeModal);
     document.getElementById('deployAgentBtn').addEventListener('click', startAgentStream);
 
+    // e-Request Modal
+    document.getElementById('closeERequestModal').addEventListener('click', closeERequestModal);
+    document.getElementById('cancelERequestModal').addEventListener('click', closeERequestModal);
+    document.getElementById('deployERequestBtn').addEventListener('click', startERequestAgent);
+
+    // USPS Tracking Modal
+    document.getElementById('closeUspsModal').addEventListener('click', closeUspsModal);
+    document.getElementById('cancelUspsModal').addEventListener('click', closeUspsModal);
+    document.getElementById('deployUspsBtn').addEventListener('click', startUspsAgent);
+
     // Add Case Modal
     document.getElementById('closeAddCaseModal').addEventListener('click', closeAddCaseModal);
     document.getElementById('cancelAddCaseModal').addEventListener('click', closeAddCaseModal);
@@ -145,8 +166,46 @@ function closeModal() {
     document.getElementById('ar11Modal').classList.remove('active');
 }
 
+function closeERequestModal() {
+    document.getElementById('eRequestModal').classList.remove('active');
+}
+
+function closeUspsModal() {
+    document.getElementById('uspsTrackingModal').classList.remove('active');
+}
+
 function closeAddCaseModal() {
     document.getElementById('addCaseModal').classList.remove('active');
+}
+
+function openERequestModal(receiptNumber) {
+    document.getElementById('eRequestReceiptDisplay').innerText = receiptNumber;
+    document.getElementById('eRequestReceiptInput').value = receiptNumber;
+
+    document.getElementById('eRequestSetup').style.display = 'block';
+    document.getElementById('eRequestExecution').style.display = 'none';
+    document.getElementById('eRequestFooter').style.display = 'flex';
+    document.getElementById('eRequestTerminal').innerHTML = '';
+    document.getElementById('eRequestTerminal').style.display = 'none';
+    document.getElementById('eRequestStreamContainer').style.display = 'none';
+    document.getElementById('eRequestStreamFrame').src = '';
+
+    document.getElementById('eRequestModal').classList.add('active');
+}
+
+function openUspsModal(receiptNumber, trackingNumber) {
+    document.getElementById('uspsReceiptDisplay').innerText = receiptNumber;
+    document.getElementById('uspsTrackingNumber').innerText = trackingNumber;
+
+    document.getElementById('uspsSetup').style.display = 'block';
+    document.getElementById('uspsExecution').style.display = 'none';
+    document.getElementById('uspsFooter').style.display = 'flex';
+    document.getElementById('uspsTerminal').innerHTML = '';
+    document.getElementById('uspsTerminal').style.display = 'none';
+    document.getElementById('uspsStreamContainer').style.display = 'none';
+    document.getElementById('uspsStreamFrame').src = '';
+
+    document.getElementById('uspsTrackingModal').classList.add('active');
 }
 
 function appendToTerminal(message) {
@@ -243,5 +302,102 @@ async function startAgentStream() {
         document.getElementById('modalFooter').style.display = 'flex';
         document.getElementById('cancelModal').innerText = "Close Window";
         document.getElementById('deployAgentBtn').style.display = 'none';
+    }, 1000);
+}
+
+// Utility function to append to targeted terminals
+function appendToSpecificTerminal(terminalElementId, message) {
+    const terminal = document.getElementById(terminalElementId);
+    terminal.style.display = 'block';
+    const line = document.createElement('div');
+    line.className = 'terminal-line';
+
+    const time = new Date().toLocaleTimeString('en-US', { hour12: false, hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    line.innerHTML = `<span class="terminal-status">[${time}]</span> ${message}`;
+    terminal.appendChild(line);
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+async function startERequestAgent() {
+    document.getElementById('eRequestSetup').style.display = 'none';
+    document.getElementById('eRequestExecution').style.display = 'block';
+    document.getElementById('eRequestFooter').style.display = 'none';
+
+    const receipt = document.getElementById('eRequestReceiptInput').value;
+    appendToSpecificTerminal('eRequestTerminal', "Initializing e-Request agent deployment vector...");
+
+    // Simulate SSE Stream for Demo Purposes
+    const steps = [
+        "> [PROGRESS] Navigating to egov.uscis.gov/e-request",
+        "> [PROGRESS] Selecting 'Non-Delivery of Card' form",
+        "> [PROGRESS] Filling out Applicant Information",
+        "> [PROGRESS] Filling out Form Number and Receipt " + receipt,
+        "> [PROGRESS] Filling out Law Firm Representative details",
+        "> [PROGRESS] Solving invisible recaptcha layer...",
+        "> [RESULT] ✅ Service Request Submitted Successfully. Confirmation #: WKD12039120"
+    ];
+
+    for (let i = 0; i < steps.length; i++) {
+        await new Promise(r => setTimeout(r, 1200 + Math.random() * 800));
+        appendToSpecificTerminal('eRequestTerminal', steps[i]);
+
+        // Simulate the agent video stream appearing after the first step
+        if (i === 0) {
+            appendToSpecificTerminal('eRequestTerminal', "> [STREAM] Connecting to agent video stream...");
+            document.getElementById('eRequestStreamContainer').style.display = 'block';
+            // Using a generic placeholder video or simply a 404/blank page for effect if no real url exists
+            // Let's use an empty src for the mock but display the frame
+            document.getElementById('eRequestStreamFrame').src = "about:blank";
+            document.getElementById('eRequestStreamFrame').contentDocument.write('<body style="background:#111;color:#0f0;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">Initializing Virtual Browser...</body>');
+        }
+    }
+
+    appendToSpecificTerminal('eRequestTerminal', "✅ Execution Complete. Connection Closed.");
+
+    setTimeout(() => {
+        document.getElementById('eRequestFooter').style.display = 'flex';
+        document.getElementById('cancelERequestModal').innerText = "Close Window";
+        document.getElementById('deployERequestBtn').style.display = 'none';
+    }, 1000);
+}
+
+async function startUspsAgent() {
+    document.getElementById('uspsSetup').style.display = 'none';
+    document.getElementById('uspsExecution').style.display = 'block';
+    document.getElementById('uspsFooter').style.display = 'none';
+
+    const trackingNumber = document.getElementById('uspsTrackingNumber').innerText;
+    appendToSpecificTerminal('uspsTerminal', "Initializing USPS Tracking agent deployment vector...");
+
+    // Simulate SSE Stream for Demo Purposes
+    const steps = [
+        "> [PROGRESS] Navigating to USPS.com/tracking",
+        "> [PROGRESS] Entering Tracking ID " + trackingNumber,
+        "> [PROGRESS] Dealing with intercepting modals...",
+        "> [PROGRESS] Parsing delivery history table...",
+        "> [RESULT] Package status: DELIVERED. Left with Individual at Front Desk.",
+        "> [RESULT] Timestamp: Sep 18, 2023, 11:42 AM",
+        "> [RESULT] ✅ USPS API Sync completed."
+    ];
+
+    for (let i = 0; i < steps.length; i++) {
+        await new Promise(r => setTimeout(r, 1000 + Math.random() * 500));
+        appendToSpecificTerminal('uspsTerminal', steps[i]);
+
+        // Simulate the agent video stream appearing after the first step
+        if (i === 0) {
+            appendToSpecificTerminal('uspsTerminal', "> [STREAM] Connecting to agent video stream...");
+            document.getElementById('uspsStreamContainer').style.display = 'block';
+            document.getElementById('uspsStreamFrame').src = "about:blank";
+            document.getElementById('uspsStreamFrame').contentDocument.write('<body style="background:#111;color:#0f0;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">Initializing Virtual Browser...</body>');
+        }
+    }
+
+    appendToSpecificTerminal('uspsTerminal', "✅ Execution Complete. Connection Closed.");
+
+    setTimeout(() => {
+        document.getElementById('uspsFooter').style.display = 'flex';
+        document.getElementById('cancelUspsModal').innerText = "Close Window";
+        document.getElementById('deployUspsBtn').style.display = 'none';
     }, 1000);
 }

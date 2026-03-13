@@ -177,7 +177,122 @@
         </div>
     </div>
 
-    <script src="/static/js/app.js"></script>
+    <!-- e-Request Modal -->
+    <div class="modal-overlay" id="eRequestModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Deploy Agent: Non-Delivery e-Request</h2>
+                <button class="close-btn" id="closeERequestModal">&times;</button>
+            </div>
+            <div class="modal-body" id="eRequestSetup">
+                <div
+                    style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                    <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 4px;">Target Receipt
+                    </div>
+                    <strong id="eRequestReceiptDisplay"
+                        style="color: white; font-size: 1.1rem; letter-spacing: 1px;">---</strong>
+                </div>
+                <input type="hidden" id="eRequestReceiptInput">
+
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">
+                    This document was marked as returned or destroyed. The TinyFish AI Agent will navigate to
+                    `egov.uscis.gov/e-request`, complete the Non-Delivery of Card form, and request a replacement card
+                    to the law firm's verified address before the 180-day deadline expires.
+                </p>
+
+                <div class="form-group">
+                    <label>Law Firm Representative (G-28)</label>
+                    <input type="text" id="g28Name" class="form-control" value="Partner Law Firm LLC" readonly>
+                </div>
+            </div>
+
+            <div class="modal-body" id="eRequestExecution" style="display: none;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="spinner" id="eRequestSpinner" style="width: 20px; height: 20px; border-width: 2px;">
+                        </div>
+                        <strong id="eRequestStatusText">Agent Deployed & Executing...</strong>
+                    </div>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 12px;">
+                    Navigating USCIS portal. If challenged by CAPTCHA, use the stream below.
+                </p>
+                <div id="eRequestStreamContainer"
+                    style="display: none; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); margin-bottom: 16px; background: #000; position: relative;">
+                    <div
+                        style="position: absolute; top: 10px; right: 10px; background: rgba(0,255,0,0.2); color: #4ade80; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; border: 1px solid rgba(0,255,0,0.3); z-index: 10;">
+                        LIVE STREAM</div>
+                    <iframe id="eRequestStreamFrame" style="width: 100%; height: 400px; border: none;"
+                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+                </div>
+                <div class="agent-terminal" id="eRequestTerminal"></div>
+            </div>
+
+            <div class="modal-footer" id="eRequestFooter">
+                <button class="btn btn-secondary" id="cancelERequestModal">Cancel</button>
+                <button class="btn btn-warning" id="deployERequestBtn">Start e-Request Automation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- USPS Tracking Modal -->
+    <div class="modal-overlay" id="uspsTrackingModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Deploy Agent: USPS Tracking</h2>
+                <button class="close-btn" id="closeUspsModal">&times;</button>
+            </div>
+            <div class="modal-body" id="uspsSetup">
+                <div
+                    style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <div>
+                            <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 4px;">Target
+                                Receipt</div>
+                            <strong id="uspsReceiptDisplay"
+                                style="color: white; font-size: 1.1rem; letter-spacing: 1px;">---</strong>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 4px;">Extracted
+                                Tracking Number</div>
+                            <strong id="uspsTrackingNumber"
+                                style="color: #4ade80; font-size: 1.1rem; letter-spacing: 1px; font-family: monospace;">---</strong>
+                        </div>
+                    </div>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">
+                    The TinyFish agent will navigate to `USPS.com`, bypass their bot protection, and pull the exact
+                    delivery history and signature records for this package.
+                </p>
+            </div>
+
+            <div class="modal-body" id="uspsExecution" style="display: none;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="spinner" id="uspsSpinner" style="width: 20px; height: 20px; border-width: 2px;">
+                        </div>
+                        <strong id="uspsStatusText">Agent Deployed & Scraping USPS...</strong>
+                    </div>
+                </div>
+                <div id="uspsStreamContainer"
+                    style="display: none; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); margin-bottom: 16px; background: #000; position: relative;">
+                    <div
+                        style="position: absolute; top: 10px; right: 10px; background: rgba(0,255,0,0.2); color: #4ade80; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; border: 1px solid rgba(0,255,0,0.3); z-index: 10;">
+                        LIVE STREAM</div>
+                    <iframe id="uspsStreamFrame" style="width: 100%; height: 400px; border: none;"
+                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+                </div>
+                <div class="agent-terminal" id="uspsTerminal"></div>
+            </div>
+
+            <div class="modal-footer" id="uspsFooter">
+                <button class="btn btn-secondary" id="cancelUspsModal">Cancel</button>
+                <button class="btn btn-success" id="deployUspsBtn">Start USPS Automation</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js?v=3"></script>
 </body>
 
 </html>

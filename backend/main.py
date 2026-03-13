@@ -24,13 +24,31 @@ def get_agent_action_metadata(status_title: str):
     """
     Helper function to determine UI button state based on the exact USCIS Case Status
     """
-    if "Document Was Mailed But I Did Not Receive It" in status_title or "Returned" in status_title:
+    # 1. AR-11 Conditions
+    if "Document Was Mailed But I Did Not Receive It" in status_title or "Returned To The Approving Office" in status_title:
         return {
             "label": "File AR-11 Address Change",
             "active": True,
             "action_id": "ar11",
             "tooltip": "Deploy Agent to file Form AR-11 dynamically"
         }
+    # 2. e-Request Conditions (Mail Failure)
+    elif "Returned To USCIS" in status_title or "Document Destroyed" in status_title or "Will Be Held For 180 Days" in status_title:
+         return {
+            "label": "File Non-Delivery e-Request",
+            "active": True,
+            "action_id": "e_request",
+            "tooltip": "Deploy Agent to file an e-Request before document destruction"
+        }
+    # 3. USPS Tracking Conditions
+    elif "Card Was Mailed" in status_title or "Travel Document Was Mailed" in status_title and "Did Not Receive" not in status_title:
+        return {
+            "label": "Track USPS Package",
+            "active": True,
+            "action_id": "usps_track",
+            "tooltip": "Deploy Agent to fetch live USPS delivery coordinates"
+        }
+    # 4. Inactive / Upcoming conditions
     elif "Approved" in status_title:
         return {
             "label": "Download Notice (Upcoming)",
@@ -44,13 +62,6 @@ def get_agent_action_metadata(status_title: str):
             "active": False,
             "action_id": "fetch_i94",
             "tooltip": "Agent will navigate CBP portal to extract electronic I-94 records"
-        }
-    elif "Card Was Mailed" in status_title:
-        return {
-            "label": "Track USPS Claim (Upcoming)",
-            "active": False,
-            "action_id": "usps_claim",
-            "tooltip": "Agent will track exact postal routes and file missing mail claims"
         }
     else:
         return {
