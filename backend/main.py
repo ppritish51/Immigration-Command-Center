@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from backend.services.uscis import fetch_all_cases, fetch_single_case, get_token, add_case_to_mock
-from backend.services.tinyfish import stream_ar11_agent
+from backend.services.tinyfish import stream_ar11_agent, stream_erequest_agent, stream_usps_agent
 import asyncio
 
 # Determine path robustly
@@ -141,6 +141,26 @@ async def api_action_ar11_stream(request: Request, receipt: str, old_addr: str, 
     """
     return StreamingResponse(
         stream_ar11_agent(receipt, old_addr, new_addr, request),
+        media_type="text/event-stream"
+    )
+
+@app.get("/api/action/erequest/stream")
+async def api_action_erequest_stream(request: Request, receipt: str, g28_name: str):
+    """
+    SSE Endpoint that streams the TinyFish Agent progress back to the UI for e-Requests
+    """
+    return StreamingResponse(
+        stream_erequest_agent(receipt, g28_name, request),
+        media_type="text/event-stream"
+    )
+
+@app.get("/api/action/usps/stream")
+async def api_action_usps_stream(request: Request, receipt: str, tracking: str):
+    """
+    SSE Endpoint that streams the TinyFish Agent progress back to the UI for USPS Tracking
+    """
+    return StreamingResponse(
+        stream_usps_agent(receipt, tracking, request),
         media_type="text/event-stream"
     )
 

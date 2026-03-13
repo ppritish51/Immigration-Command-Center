@@ -324,32 +324,57 @@ async function startERequestAgent() {
     document.getElementById('eRequestFooter').style.display = 'none';
 
     const receipt = document.getElementById('eRequestReceiptInput').value;
+    const g28Element = document.getElementById('g28Name');
+    const g28Name = encodeURIComponent(g28Element ? g28Element.value : 'Law Firm');
     appendToSpecificTerminal('eRequestTerminal', "Initializing e-Request agent deployment vector...");
 
-    // Simulate SSE Stream for Demo Purposes
-    const steps = [
-        "> [PROGRESS] Navigating to egov.uscis.gov/e-request",
-        "> [PROGRESS] Selecting 'Non-Delivery of Card' form",
-        "> [PROGRESS] Filling out Applicant Information",
-        "> [PROGRESS] Filling out Form Number and Receipt " + receipt,
-        "> [PROGRESS] Filling out Law Firm Representative details",
-        "> [PROGRESS] Solving invisible recaptcha layer...",
-        "> [RESULT] ✅ Service Request Submitted Successfully. Confirmation #: WKD12039120"
-    ];
+    try {
+        const url = `/api/action/erequest/stream?receipt=${receipt}&g28_name=${g28Name}`;
+        const response = await fetch(url, { method: 'GET' });
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
 
-    for (let i = 0; i < steps.length; i++) {
-        await new Promise(r => setTimeout(r, 1200 + Math.random() * 800));
-        appendToSpecificTerminal('eRequestTerminal', steps[i]);
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
 
-        // Simulate the agent video stream appearing after the first step
-        if (i === 0) {
-            appendToSpecificTerminal('eRequestTerminal', "> [STREAM] Connecting to agent video stream...");
-            document.getElementById('eRequestStreamContainer').style.display = 'block';
-            // Using a generic placeholder video or simply a 404/blank page for effect if no real url exists
-            // Let's use an empty src for the mock but display the frame
-            document.getElementById('eRequestStreamFrame').src = "about:blank";
-            document.getElementById('eRequestStreamFrame').contentDocument.write('<body style="background:#111;color:#0f0;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">Initializing Virtual Browser...</body>');
+            const chunk = decoder.decode(value, { stream: true });
+            const events = chunk.split('\n\n');
+
+            events.forEach(event => {
+                if (event.startsWith('data: ')) {
+                    const dataStr = event.substring(6);
+                    try {
+                        const parsed = JSON.parse(dataStr);
+                        if (parsed.type === "PROGRESS") {
+                            const purpose = parsed.purpose || parsed.status || "Executing step...";
+                            appendToSpecificTerminal('eRequestTerminal', `> [PROGRESS] ${purpose}`);
+                        } else if (parsed.type === "STREAMING_URL") {
+                            appendToSpecificTerminal('eRequestTerminal', `> [STREAM] Connecting to agent video stream...`);
+                            if (parsed.streamingUrl) {
+                                document.getElementById('eRequestStreamContainer').style.display = 'block';
+                                document.getElementById('eRequestStreamFrame').src = parsed.streamingUrl;
+                            }
+                        } else if (parsed.type === "RESULT") {
+                            appendToSpecificTerminal('eRequestTerminal', `> [RESULT]: ${JSON.stringify(parsed)}`);
+                        } else if (parsed.status) {
+                            appendToSpecificTerminal('eRequestTerminal', `> ${parsed.status}`);
+                        } else if (parsed.result) {
+                            appendToSpecificTerminal('eRequestTerminal', `> [RESULT]: ${JSON.stringify(parsed.result)}`);
+                        } else if (parsed.error) {
+                            appendToSpecificTerminal('eRequestTerminal', `[ERROR]: ${parsed.error}`);
+                        } else {
+                            appendToSpecificTerminal('eRequestTerminal', `> [API]: ${dataStr}`);
+                        }
+                    } catch (e) {
+                        // raw string or empty
+                        if (dataStr.trim().length > 0) appendToSpecificTerminal('eRequestTerminal', `> ${dataStr}`);
+                    }
+                }
+            });
         }
+    } catch (e) {
+        appendToSpecificTerminal('eRequestTerminal', `[FATAL ERROR]: ${e}`);
     }
 
     appendToSpecificTerminal('eRequestTerminal', "✅ Execution Complete. Connection Closed.");
@@ -367,30 +392,57 @@ async function startUspsAgent() {
     document.getElementById('uspsFooter').style.display = 'none';
 
     const trackingNumber = document.getElementById('uspsTrackingNumber').innerText;
+    const receipt = document.getElementById('uspsReceiptDisplay').innerText;
     appendToSpecificTerminal('uspsTerminal', "Initializing USPS Tracking agent deployment vector...");
 
-    // Simulate SSE Stream for Demo Purposes
-    const steps = [
-        "> [PROGRESS] Navigating to USPS.com/tracking",
-        "> [PROGRESS] Entering Tracking ID " + trackingNumber,
-        "> [PROGRESS] Dealing with intercepting modals...",
-        "> [PROGRESS] Parsing delivery history table...",
-        "> [RESULT] Package status: DELIVERED. Left with Individual at Front Desk.",
-        "> [RESULT] Timestamp: Sep 18, 2023, 11:42 AM",
-        "> [RESULT] ✅ USPS API Sync completed."
-    ];
+    try {
+        const trackingURL = encodeURIComponent(trackingNumber);
+        const url = `/api/action/usps/stream?receipt=${receipt}&tracking=${trackingURL}`;
+        const response = await fetch(url, { method: 'GET' });
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
 
-    for (let i = 0; i < steps.length; i++) {
-        await new Promise(r => setTimeout(r, 1000 + Math.random() * 500));
-        appendToSpecificTerminal('uspsTerminal', steps[i]);
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
 
-        // Simulate the agent video stream appearing after the first step
-        if (i === 0) {
-            appendToSpecificTerminal('uspsTerminal', "> [STREAM] Connecting to agent video stream...");
-            document.getElementById('uspsStreamContainer').style.display = 'block';
-            document.getElementById('uspsStreamFrame').src = "about:blank";
-            document.getElementById('uspsStreamFrame').contentDocument.write('<body style="background:#111;color:#0f0;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">Initializing Virtual Browser...</body>');
+            const chunk = decoder.decode(value, { stream: true });
+            const events = chunk.split('\n\n');
+
+            events.forEach(event => {
+                if (event.startsWith('data: ')) {
+                    const dataStr = event.substring(6);
+                    try {
+                        const parsed = JSON.parse(dataStr);
+                        if (parsed.type === "PROGRESS") {
+                            const purpose = parsed.purpose || parsed.status || "Executing step...";
+                            appendToSpecificTerminal('uspsTerminal', `> [PROGRESS] ${purpose}`);
+                        } else if (parsed.type === "STREAMING_URL") {
+                            appendToSpecificTerminal('uspsTerminal', `> [STREAM] Connecting to agent video stream...`);
+                            if (parsed.streamingUrl) {
+                                document.getElementById('uspsStreamContainer').style.display = 'block';
+                                document.getElementById('uspsStreamFrame').src = parsed.streamingUrl;
+                            }
+                        } else if (parsed.type === "RESULT") {
+                            appendToSpecificTerminal('uspsTerminal', `> [RESULT]: ${JSON.stringify(parsed)}`);
+                        } else if (parsed.status) {
+                            appendToSpecificTerminal('uspsTerminal', `> ${parsed.status}`);
+                        } else if (parsed.result) {
+                            appendToSpecificTerminal('uspsTerminal', `> [RESULT]: ${JSON.stringify(parsed.result)}`);
+                        } else if (parsed.error) {
+                            appendToSpecificTerminal('uspsTerminal', `[ERROR]: ${parsed.error}`);
+                        } else {
+                            appendToSpecificTerminal('uspsTerminal', `> [API]: ${dataStr}`);
+                        }
+                    } catch (e) {
+                        // raw string or empty
+                        if (dataStr.trim().length > 0) appendToSpecificTerminal('uspsTerminal', `> ${dataStr}`);
+                    }
+                }
+            });
         }
+    } catch (e) {
+        appendToSpecificTerminal('uspsTerminal', `[FATAL ERROR]: ${e}`);
     }
 
     appendToSpecificTerminal('uspsTerminal', "✅ Execution Complete. Connection Closed.");
