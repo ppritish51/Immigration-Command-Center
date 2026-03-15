@@ -7,6 +7,9 @@ from fastapi import Request
 load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), '.env'))
 
 TINYFISH_API_KEY = os.getenv('TINYFISH_API_KEY')
+# Public base URL for mockup pages — the TinyFish agent runs in a remote cloud browser,
+# so localhost is unreachable. Set this to your ngrok/tunnel URL, e.g. https://abc123.ngrok-free.app
+PUBLIC_BASE_URL = os.getenv('PUBLIC_BASE_URL', 'http://localhost:8000')
 
 async def stream_ar11_agent(receipt_number: str, old_address: str, new_address: str, request: Request):
     """
@@ -64,7 +67,7 @@ async def stream_ar11_agent(receipt_number: str, old_address: str, new_address: 
     """
 
     payload = {
-         "url": "http://localhost:8000/static/mockups/ar11/login.html",
+         "url": f"{PUBLIC_BASE_URL}/static/mockups/ar11/login.html",
          "goal": goal
     }
 
@@ -139,7 +142,7 @@ async def stream_erequest_agent(receipt_number: str, g28_name: str, request: Req
     """
 
     payload = {
-         "url": "http://localhost:8000/static/mockups/erequest/intro.html",
+         "url": f"{PUBLIC_BASE_URL}/static/mockups/erequest/intro.html",
          "goal": goal
     }
 
@@ -197,7 +200,7 @@ async def stream_usps_agent(receipt_number: str, tracking_number: str, request: 
     """
 
     payload = {
-         "url": "http://localhost:8000/static/mockups/usps/tracking.html",
+         "url": f"{PUBLIC_BASE_URL}/static/mockups/usps/tracking.html",
          "goal": goal
     }
 
