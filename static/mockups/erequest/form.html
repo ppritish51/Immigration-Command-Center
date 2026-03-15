@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>e-Request — Non-Delivery of Card — USCIS</title>
+  <link rel="stylesheet" href="../ar11/mockup.css">
+</head>
+<body>
+
+  <!-- Government Banner -->
+  <div class="gov-banner">
+    <span class="flag" aria-hidden="true"></span>
+    An official website of the United States government
+  </div>
+
+  <!-- USCIS Header -->
+  <header class="uscis-header">
+    <span class="seal" aria-hidden="true">&#9733;</span>
+    <div class="header-text">
+      <span class="dept-name">U.S. Department of Homeland Security</span>
+      <span class="agency-name">U.S. Citizenship and Immigration Services</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav class="uscis-nav">
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#" class="active">e-Request</a></li>
+      <li><a href="#">Case Status</a></li>
+    </ul>
+  </nav>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="steps">
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Introduction</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step active">
+        <span class="step-number">2</span>
+        <span class="step-label">Form</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">3</span>
+        <span class="step-label">Review</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">4</span>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <h1 class="page-title">Non-Delivery of Card Inquiry</h1>
+    <p class="page-subtitle">Complete all required fields to submit your inquiry.</p>
+
+    <!-- Section 1: Inquirer Type -->
+    <fieldset>
+      <legend>Section 1 — Inquirer Type</legend>
+      <div class="form-group">
+        <label>Who is submitting this inquiry?</label>
+        <div style="margin-top: 8px;">
+          <div style="margin-bottom: 8px;">
+            <input type="radio" name="inquirerType" id="inquirerType" value="Applicant">
+            <label for="inquirerType" style="display: inline; font-weight: 400; margin-left: 4px;">Applicant</label>
+          </div>
+          <div style="margin-bottom: 8px;">
+            <input type="radio" name="inquirerType" id="inquirerType2" value="Legal Representative">
+            <label for="inquirerType2" style="display: inline; font-weight: 400; margin-left: 4px;">Legal Representative</label>
+          </div>
+          <div style="margin-bottom: 8px;">
+            <input type="radio" name="inquirerType" id="inquirerType3" value="Parent/Guardian">
+            <label for="inquirerType3" style="display: inline; font-weight: 400; margin-left: 4px;">Parent / Legal Guardian</label>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Section 2: Case Information -->
+    <fieldset>
+      <legend>Section 2 — Case Information</legend>
+
+      <div class="form-group">
+        <label for="receiptNumber">Receipt Number <span class="required">*</span></label>
+        <input type="text" id="receiptNumber" maxlength="13" placeholder="e.g., WAC2190012345" required>
+        <span class="hint">13-character receipt number from your USCIS notice.</span>
+        <span class="error-msg">Receipt number is required.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="formType">Form Type</label>
+        <select id="formType">
+          <option value="">Select form type...</option>
+          <option value="I-90">I-90 — Renew/Replace Green Card</option>
+          <option value="I-485">I-485 — Adjustment of Status</option>
+          <option value="I-751">I-751 — Remove Conditions on Residence</option>
+          <option value="I-765">I-765 — Employment Authorization</option>
+          <option value="I-829">I-829 — Remove Conditions (EB-5)</option>
+          <option value="I-131">I-131 — Travel Document</option>
+          <option value="N-400">N-400 — Naturalization</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="aNumber">A-Number (optional)</label>
+        <input type="text" id="aNumber" placeholder="e.g., A012345678" maxlength="10">
+        <span class="hint">9-digit Alien Registration Number, if available.</span>
+      </div>
+    </fieldset>
+
+    <!-- Section 3: Contact Information -->
+    <fieldset>
+      <legend>Section 3 — Contact Information</legend>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="contactFirstName">First Name <span class="required">*</span></label>
+          <input type="text" id="contactFirstName" required>
+          <span class="error-msg">First name is required.</span>
+        </div>
+        <div class="form-group">
+          <label for="contactLastName">Last Name <span class="required">*</span></label>
+          <input type="text" id="contactLastName" required>
+          <span class="error-msg">Last name is required.</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="contactStreet">Street Address <span class="required">*</span></label>
+        <input type="text" id="contactStreet" required>
+        <span class="error-msg">Street address is required.</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="contactCity">City <span class="required">*</span></label>
+          <input type="text" id="contactCity" required>
+          <span class="error-msg">City is required.</span>
+        </div>
+        <div class="form-group">
+          <label for="contactState">State <span class="required">*</span></label>
+          <select id="contactState" data-states required></select>
+          <span class="error-msg">State is required.</span>
+        </div>
+        <div class="form-group">
+          <label for="contactZip">ZIP Code <span class="required">*</span></label>
+          <input type="text" id="contactZip" maxlength="10" required>
+          <span class="error-msg">ZIP code is required.</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="contactPhone">Phone Number <span class="required">*</span></label>
+          <input type="tel" id="contactPhone" placeholder="(555) 123-4567" required>
+          <span class="error-msg">Phone number is required.</span>
+        </div>
+        <div class="form-group">
+          <label for="contactEmail">Email Address <span class="required">*</span></label>
+          <input type="email" id="contactEmail" placeholder="you@example.com" required>
+          <span class="error-msg">Email is required.</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Section 4: Representative Information (conditional) -->
+    <fieldset id="repSection" style="display: none;">
+      <legend>Section 4 — Representative Information</legend>
+
+      <div class="form-group">
+        <label for="firmName">Law Firm / Organization Name</label>
+        <input type="text" id="firmName">
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="g28Filed">
+        <label for="g28Filed">Form G-28 (Notice of Entry of Appearance) is on file with USCIS for this case.</label>
+      </div>
+    </fieldset>
+
+    <div class="btn-group">
+      <a href="intro.html" class="btn btn-secondary">Back</a>
+      <button id="continueBtn" class="btn btn-primary" onclick="handleContinue()">Continue to Review</button>
+    </div>
+
+    <div style="height: 32px;"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    U.S. Citizenship and Immigration Services &mdash; An official website of the U.S. Department of Homeland Security
+  </footer>
+
+  <script src="erequest.js"></script>
+  <script>
+    // Show/hide representative section based on inquirer type
+    document.querySelectorAll('input[name="inquirerType"]').forEach(function(radio) {
+      radio.addEventListener('change', function() {
+        var repSection = document.getElementById('repSection');
+        repSection.style.display = (this.value === 'Legal Representative') ? 'block' : 'none';
+      });
+    });
+
+    // Load saved data
+    document.addEventListener('DOMContentLoaded', function() {
+      loadFormData();
+      // Re-check representative visibility
+      var checked = document.querySelector('input[name="inquirerType"]:checked');
+      if (checked && checked.value === 'Legal Representative') {
+        document.getElementById('repSection').style.display = 'block';
+      }
+    });
+
+    function handleContinue() {
+      if (!validateRequired()) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      saveFormData();
+      window.location.href = 'review.html';
+    }
+  </script>
+
+</body>
+</html>

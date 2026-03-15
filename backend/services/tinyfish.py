@@ -99,31 +99,47 @@ async def stream_erequest_agent(receipt_number: str, g28_name: str, request: Req
     }
     
     goal = f"""
-    You are an automation agent for '{g28_name}'. 
-    Your objective is to navigate to the USCIS e-Request portal and submit a 'Non-Delivery of Card' inquiry.
-    
-    1. Navigate to the official USCIS e-Request page.
-    2. Read any warnings and proceed to the 'Non-Delivery of Card' form.
-    3. The receipt number for the missing document is: {receipt_number}.
-    4. Fill all necessary fields as required, representing the law firm '{g28_name}'.
-    5. Pause for any security checks.
-    
-    # --- NEW MANUAL PAUSE CONTROLS ---
-    SECURITY REVIEW PROTOCOL:
-    If you encounter a website security check or verification screen, DO NOT click or attempt to solve it. 
-    Instead, output {{"status": "Waiting for Human to complete verification in the video stream..."}} and do absolutely nothing. Wait indefinitely until the verification disappears from the page before resuming your tasks.
-    
-    SUBMIT PROTOCOL:
-    Once all fields are completely filled out, DO NOT click the final 'Submit' button yourself. 
-    Instead, output {{"status": "READY FOR HUMAN REVIEW. Please verify the form and manually click Submit in the video stream."}}. 
-    Do absolutely nothing and wait indefinitely. Only capture your final screenshot and exit after you detect that a human has clicked submit and the Success page has loaded.
-    
-    As you proceed, output continuous status updates in JSON: {{"status": "Navigating to e-Request..."}}, etc.
-    Respond with a final JSON result: {{"result": "Success", "screenshot_url": "<url_if_any>"}}
+    You are an automation agent for the law firm '{g28_name}'.
+    Your objective is to navigate the USCIS e-Request portal and submit a 'Non-Delivery of Card' inquiry.
+
+    The case data:
+    - Receipt number: {receipt_number}
+    - Law firm / G-28 representative: {g28_name}
+
+    Follow these steps exactly:
+
+    PAGE 1 — INTRO (intro.html):
+    1. The "Non-Delivery of Card" radio (#inquiryType) should already be pre-selected. Verify it is checked.
+    2. Click the #continueBtn button.
+    Output: {{"status": "Selecting inquiry type..."}}
+
+    PAGE 2 — FORM (form.html):
+    3. In Section 1, select the "Legal Representative" radio (#inquirerType2).
+    4. In Section 2, fill #receiptNumber with: {receipt_number}.
+    5. Select a form type from #formType (e.g., "I-765").
+    6. In Section 3, fill #contactFirstName and #contactLastName by splitting '{g28_name}' (first word = first name, rest = last name).
+    7. Fill #contactStreet with "123 Law Office Blvd", #contactCity with "Washington", select "DC" in #contactState, #contactZip with "20001".
+    8. Fill #contactPhone with "(202) 555-0100", #contactEmail with "inquiries@lawfirm.com".
+    9. In Section 4 (now visible), fill #firmName with '{g28_name}', check #g28Filed checkbox.
+    10. Click #continueBtn.
+    Output status updates: {{"status": "Filling case information..."}}, {{"status": "Filling contact details..."}}, etc.
+
+    PAGE 3 — REVIEW (review.html):
+    11. Verify the displayed data looks correct.
+    12. Check the #certify checkbox.
+    13. Click #submitBtn.
+    Output: {{"status": "Reviewing and submitting inquiry..."}}
+
+    PAGE 4 — CONFIRMATION (confirmation.html):
+    14. Read the confirmation number displayed on the page (format NDC-XXXX-XXXX).
+    15. Capture a screenshot.
+    Output: {{"status": "e-Request submitted successfully."}}, then {{"result": "Success", "screenshot_url": "<url_if_any>"}}
+
+    As you proceed, output continuous status updates in JSON format.
     """
-    
+
     payload = {
-         "url": "https://egov.uscis.gov/e-request/Intro.do",
+         "url": "http://localhost:8000/static/mockups/erequest/intro.html",
          "goal": goal
     }
 
@@ -156,26 +172,32 @@ async def stream_usps_agent(receipt_number: str, tracking_number: str, request: 
     
     goal = f"""
     You are an integration agent tracking a high-value government document.
-    Your objective is to navigate to USPS.com and pull the full tracking history for the provided number.
-    
-    1. Navigate to USPS.com.
-    2. Enter tracking number: {tracking_number} into the search field. (USCIS Receipt for context: {receipt_number}).
-    3. Pause for any intercepting modals or security layers.
-    4. Extract the current delivery status, date, and location.
-    5. Find out if the package was left with an individual or in a mailbox.
-    6. Capture a screenshot of the delivery confirmation.
+    Your objective is to look up the full tracking history for a USPS tracking number.
 
-    # --- NEW MANUAL PAUSE CONTROLS ---
-    SECURITY REVIEW PROTOCOL:
-    If you encounter a website security check or verification screen, DO NOT click or attempt to solve it. 
-    Instead, output {{"status": "Waiting for Human to complete verification in the video stream..."}} and do absolutely nothing. Wait indefinitely until the verification disappears from the page before resuming your tasks.
-    
-    As you proceed, output continuous status updates in JSON: {{"status": "Querying Tracking ID..."}}, etc.
-    Respond with a final JSON result: {{"result": "Package status details...", "screenshot_url": "<url_if_any>"}}
+    The tracking data:
+    - Tracking number: {tracking_number}
+    - USCIS Receipt (for context): {receipt_number}
+
+    Follow these steps exactly:
+
+    PAGE 1 — TRACKING SEARCH (tracking.html):
+    1. Fill the #trackingInput field with: {tracking_number}.
+    2. Click the #trackBtn button.
+    Output: {{"status": "Entering tracking number..."}}
+
+    PAGE 2 — RESULTS (results.html):
+    3. Read the delivery status from #deliveryStatus.
+    4. Read the delivery date/time from #deliveryDate.
+    5. Read the delivery location from #deliveryLocation.
+    6. Read how the package was left from #deliveryMethod.
+    7. Capture a screenshot of the full results page.
+    Output: {{"status": "Reading tracking results..."}}, then {{"result": "Delivered — <date>, <location>, <method>", "screenshot_url": "<url_if_any>"}}
+
+    As you proceed, output continuous status updates in JSON format.
     """
-    
+
     payload = {
-         "url": "https://tools.usps.com/go/TrackConfirmAction_input",
+         "url": "http://localhost:8000/static/mockups/usps/tracking.html",
          "goal": goal
     }
 

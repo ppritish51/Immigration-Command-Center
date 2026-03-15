@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmation — e-Request — USCIS</title>
+  <link rel="stylesheet" href="../ar11/mockup.css">
+</head>
+<body>
+
+  <!-- Government Banner -->
+  <div class="gov-banner">
+    <span class="flag" aria-hidden="true"></span>
+    An official website of the United States government
+  </div>
+
+  <!-- USCIS Header -->
+  <header class="uscis-header">
+    <span class="seal" aria-hidden="true">&#9733;</span>
+    <div class="header-text">
+      <span class="dept-name">U.S. Department of Homeland Security</span>
+      <span class="agency-name">U.S. Citizenship and Immigration Services</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav class="uscis-nav">
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#" class="active">e-Request</a></li>
+      <li><a href="#">Case Status</a></li>
+    </ul>
+  </nav>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="steps">
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Introduction</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Form</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Review</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step active">
+        <span class="step-number">4</span>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <div class="card">
+      <div class="confirmation-box">
+        <div class="check-icon" aria-hidden="true">&#10003;</div>
+        <h1 class="page-title" style="margin-bottom: 4px;">Inquiry Submitted Successfully</h1>
+        <p class="page-subtitle" style="margin-bottom: 16px;">Your Non-Delivery of Card inquiry has been received by USCIS.</p>
+        <div class="confirmation-number" id="confirmationNumber">NDC-0000-0000</div>
+        <p class="mt-1" style="font-size: 13px; color: #71767a;">Save this confirmation number for your records.</p>
+      </div>
+    </div>
+
+    <div class="alert alert-success">
+      <span class="alert-icon" aria-hidden="true">&#10003;</span>
+      <strong>What happens next?</strong><br>
+      USCIS will review your inquiry and respond within 30 days. If your card was returned to USCIS as undeliverable, a new card will be produced and mailed to the address provided. You may check the status of your inquiry using the confirmation number above by contacting the USCIS Contact Center at 1-800-375-5283.
+    </div>
+
+    <!-- Summary -->
+    <div class="card">
+      <div class="card-header">Submission Summary</div>
+
+      <div class="review-section">
+        <h3>Inquiry Details</h3>
+        <table class="review-table">
+          <tr><td>Inquiry Type</td><td id="conf-inquiryType">—</td></tr>
+          <tr><td>Submitted By</td><td id="conf-inquirerType">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>Case Information</h3>
+        <table class="review-table">
+          <tr><td>Receipt Number</td><td id="conf-receiptNumber">—</td></tr>
+          <tr><td>Form Type</td><td id="conf-formType">—</td></tr>
+          <tr><td>A-Number</td><td id="conf-aNumber">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>Contact Information</h3>
+        <table class="review-table">
+          <tr><td>Name</td><td id="conf-name">—</td></tr>
+          <tr><td>Address</td><td id="conf-address">—</td></tr>
+          <tr><td>Phone</td><td id="conf-phone">—</td></tr>
+          <tr><td>Email</td><td id="conf-email">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>Representative</h3>
+        <table class="review-table">
+          <tr><td>Law Firm</td><td id="conf-firmName">—</td></tr>
+          <tr><td>G-28 on File</td><td id="conf-g28Filed">—</td></tr>
+          <tr><td>Date Submitted</td><td id="conf-date">—</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="btn-group" style="justify-content: center;">
+      <button class="btn btn-primary" onclick="window.print()">Print Confirmation</button>
+      <a href="intro.html" class="btn btn-secondary">Submit Another Inquiry</a>
+    </div>
+
+    <div style="height: 32px;"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    U.S. Citizenship and Immigration Services &mdash; An official website of the U.S. Department of Homeland Security
+  </footer>
+
+  <script src="erequest.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var data = getFormData();
+
+      // Confirmation number
+      document.getElementById('confirmationNumber').textContent = generateConfirmationNumber();
+
+      // Inquiry details
+      document.getElementById('conf-inquiryType').textContent = data.radio_inquiryType || 'Non-Delivery of Card';
+      document.getElementById('conf-inquirerType').textContent = data.radio_inquirerType || '—';
+
+      // Case info
+      document.getElementById('conf-receiptNumber').textContent = data.receiptNumber || '—';
+      document.getElementById('conf-formType').textContent = data.formType || '—';
+      document.getElementById('conf-aNumber').textContent = data.aNumber || '—';
+
+      // Contact
+      var name = [data.contactFirstName, data.contactLastName].filter(Boolean).join(' ');
+      document.getElementById('conf-name').textContent = name || '—';
+      var addr = [data.contactStreet, data.contactCity, data.contactState, data.contactZip].filter(Boolean).join(', ');
+      document.getElementById('conf-address').textContent = addr || '—';
+      document.getElementById('conf-phone').textContent = data.contactPhone || '—';
+      document.getElementById('conf-email').textContent = data.contactEmail || '—';
+
+      // Representative
+      document.getElementById('conf-firmName').textContent = data.firmName || '—';
+      document.getElementById('conf-g28Filed').textContent = data.g28Filed ? 'Yes' : 'No';
+      document.getElementById('conf-date').textContent = new Date().toLocaleDateString('en-US', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+    });
+  </script>
+
+</body>
+</html>

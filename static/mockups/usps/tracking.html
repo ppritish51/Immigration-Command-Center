@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>USPS Tracking</title>
+  <link rel="stylesheet" href="usps.css">
+</head>
+<body>
+
+  <!-- USPS Header -->
+  <header class="usps-header">
+    <div class="usps-header-inner">
+      <a href="#" class="usps-logo">USPS</a>
+      <nav class="usps-nav">
+        <a href="#">Send</a>
+        <a href="#">Receive</a>
+        <a href="#">Track</a>
+        <a href="#">Shop</a>
+      </nav>
+    </div>
+  </header>
+  <div class="usps-accent"></div>
+
+  <!-- Search Section -->
+  <section class="search-section">
+    <div class="search-inner">
+      <h1>Track a Package</h1>
+      <p>Enter your USPS tracking number to get the latest status updates.</p>
+      <div class="search-bar">
+        <input type="text" id="trackingInput" placeholder="Enter USPS Tracking Number" autocomplete="off">
+        <button id="trackBtn" onclick="handleTrack()">Track</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content (empty on search page) -->
+  <main class="main-content" style="flex: 1;"></main>
+
+  <!-- Footer -->
+  <footer class="usps-footer">
+    United States Postal Service &mdash; USPS.com is your online source for postal information and services.
+  </footer>
+
+  <script src="usps.js"></script>
+  <script>
+    // Pre-fill from sessionStorage if available
+    document.addEventListener('DOMContentLoaded', function() {
+      var saved = getTrackingNumber();
+      if (saved) {
+        document.getElementById('trackingInput').value = saved;
+      }
+    });
+
+    function handleTrack() {
+      var input = document.getElementById('trackingInput');
+      var num = input.value.trim();
+      if (!num) {
+        input.style.borderColor = '#cc0000';
+        input.style.boxShadow = '0 0 0 3px rgba(204,0,0,0.2)';
+        input.placeholder = 'Please enter a tracking number';
+        return;
+      }
+      saveTrackingNumber(num);
+      window.location.href = 'results.html?tracking=' + encodeURIComponent(num);
+    }
+
+    // Allow Enter key
+    document.getElementById('trackingInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleTrack();
+    });
+  </script>
+
+</body>
+</html>
