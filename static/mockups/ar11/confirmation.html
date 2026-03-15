@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmation — AR-11 Change of Address — myUSCIS</title>
+  <link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+
+  <!-- Government Banner -->
+  <div class="gov-banner">
+    <span class="flag" aria-hidden="true"></span>
+    An official website of the United States government
+  </div>
+
+  <!-- USCIS Header -->
+  <header class="uscis-header">
+    <span class="seal" aria-hidden="true">&#9733;</span>
+    <div class="header-text">
+      <span class="dept-name">U.S. Department of Homeland Security</span>
+      <span class="agency-name">U.S. Citizenship and Immigration Services</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav class="uscis-nav">
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#" class="active">Change of Address (AR-11)</a></li>
+      <li><a href="#">My Account</a></li>
+    </ul>
+  </nav>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="steps">
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Sign In</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Form</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Review</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step active">
+        <span class="step-number">4</span>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <div class="card">
+      <div class="confirmation-box">
+        <div class="check-icon" aria-hidden="true">&#10003;</div>
+        <h1 class="page-title" style="margin-bottom: 4px;">Change of Address Submitted</h1>
+        <p class="page-subtitle" style="margin-bottom: 16px;">Your AR-11 address change has been successfully submitted to USCIS.</p>
+        <div class="confirmation-number" id="confirmationNumber">COA-0000-0000</div>
+        <p class="mt-1" style="font-size: 13px; color: #71767a;">Save this confirmation number for your records.</p>
+      </div>
+    </div>
+
+    <div class="alert alert-success">
+      <span class="alert-icon" aria-hidden="true">&#10003;</span>
+      <strong>What happens next?</strong><br>
+      USCIS will update your address of record for all listed pending applications and petitions. You will receive a confirmation notice by mail at your new address within 30 days. If you do not receive confirmation, contact the USCIS Contact Center.
+    </div>
+
+    <!-- Summary -->
+    <div class="card">
+      <div class="card-header">Submission Summary</div>
+
+      <div class="review-section">
+        <h3>Personal Information</h3>
+        <table class="review-table">
+          <tr><td>Name</td><td id="conf-name">—</td></tr>
+          <tr><td>Date of Birth</td><td id="conf-dob">—</td></tr>
+          <tr><td>A-Number</td><td id="conf-aNumber">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>New Address</h3>
+        <table class="review-table">
+          <tr><td>Address</td><td id="conf-newAddress">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>Previous Address</h3>
+        <table class="review-table">
+          <tr><td>Address</td><td id="conf-oldAddress">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>Receipt Numbers</h3>
+        <table class="review-table">
+          <tr><td>Receipt Number(s)</td><td id="conf-receipts">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>E-Signature</h3>
+        <table class="review-table">
+          <tr><td>Signed By</td><td id="conf-signature">—</td></tr>
+          <tr><td>Date</td><td id="conf-date">—</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="btn-group" style="justify-content: center;">
+      <button class="btn btn-primary" onclick="window.print()">Print Confirmation</button>
+      <a href="login.html" class="btn btn-secondary">Return to Sign In</a>
+    </div>
+
+    <div style="height: 32px;"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    U.S. Citizenship and Immigration Services &mdash; An official website of the U.S. Department of Homeland Security
+  </footer>
+
+  <script src="mockup.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var data = getFormData();
+
+      // Confirmation number
+      document.getElementById('confirmationNumber').textContent = generateConfirmationNumber();
+
+      // Name
+      var parts = [data.firstName, data.middleName, data.lastName].filter(Boolean);
+      document.getElementById('conf-name').textContent = parts.join(' ') || '—';
+      document.getElementById('conf-dob').textContent = data.dob || '—';
+      document.getElementById('conf-aNumber').textContent = data.aNumber || '—';
+
+      // Addresses
+      var newParts = [data.newStreet, data.newCity, data.newState, data.newZip].filter(Boolean);
+      document.getElementById('conf-newAddress').textContent = newParts.join(', ') || '—';
+
+      var oldParts = [data.oldStreet, data.oldCity, data.oldState, data.oldZip].filter(Boolean);
+      document.getElementById('conf-oldAddress').textContent = oldParts.join(', ') || '—';
+
+      // Receipts
+      var receipts = [];
+      for (var i = 1; i <= 5; i++) {
+        if (data['receiptNumber' + i]) receipts.push(data['receiptNumber' + i]);
+      }
+      document.getElementById('conf-receipts').textContent = receipts.join(', ') || '—';
+
+      // Signature
+      document.getElementById('conf-signature').textContent = data.eSignature || '—';
+      document.getElementById('conf-date').textContent = new Date().toLocaleDateString('en-US', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+    });
+  </script>
+
+</body>
+</html>

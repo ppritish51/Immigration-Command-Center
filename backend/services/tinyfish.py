@@ -22,32 +22,49 @@ async def stream_ar11_agent(receipt_number: str, old_address: str, new_address: 
     # We craft a very specific, deterministic prompt for the agent.
     # We ask it to output clear status steps so the UI can look good.
     goal = f"""
-    You are an automation agent for an Immigration Law Firm. 
-    Your objective is to navigate the USCIS AR-11 Change of Address portal on behalf of an applicant.
-    
-    1. Navigate to the official USCIS Change of Address form.
-    2. Read the warnings and select 'Yes' for 'Is this for a pending application'.
-    3. The receipt number you need to update is: {receipt_number}.
-    4. The old address is: {old_address}.
-    5. The new address is: {new_address}.
-    6. Fill all necessary fields as required. 
-    
-    # --- NEW MANUAL PAUSE CONTROLS ---
-    SECURITY REVIEW PROTOCOL:
-    If you encounter a website security check or verification screen, DO NOT click or attempt to solve it. 
-    Instead, output {{"status": "Waiting for Human to complete verification in the video stream..."}} and do absolutely nothing. Wait indefinitely until the verification disappears from the page before resuming your tasks.
-    
-    SUBMIT PROTOCOL:
-    Once all fields are completely filled out, DO NOT click the final 'Submit' button yourself. 
-    Instead, output {{"status": "READY FOR HUMAN REVIEW. Please verify the form and manually click Submit in the video stream."}}. 
-    Do absolutely nothing and wait indefinitely. Only capture your final screenshot and exit after you detect that a human has clicked submit and the Success page has loaded.
-    
-    As you proceed, output continuous status updates in JSON: {{"status": "Connecting to USCIS..."}}, {{"status": "Filling Old Address..."}}, etc.
-    Respond with a final JSON result: {{"result": "Success", "screenshot_url": "<url_if_any>"}}
+    You are an automation agent for an Immigration Law Firm.
+    Your objective is to navigate the USCIS AR-11 Change of Address portal and submit an address change on behalf of an applicant.
+
+    The applicant data:
+    - Receipt number: {receipt_number}
+    - Old address: {old_address}
+    - New address: {new_address}
+
+    Follow these steps exactly:
+
+    PAGE 1 — LOGIN (login.html):
+    1. Fill the email field #username with "agent@lawfirm.com".
+    2. Fill the password field #password with "demo1234".
+    3. Click the #loginBtn button.
+    Output: {{"status": "Signing in to myUSCIS..."}}
+
+    PAGE 2 — FORM (form.html):
+    4. Fill #lastName with the applicant's last name (parse from the address or use "Applicant").
+    5. Fill #firstName with the applicant's first name (parse from the address or use "Test").
+    6. Fill #dob with a valid date (e.g., "1990-01-15").
+    7. Fill #newStreet, #newCity, #newState, #newZip with the new address: {new_address}.
+    8. Fill #oldStreet, #oldCity, #oldState, #oldZip with the old address: {old_address}.
+    9. Fill #receiptNumber1 with: {receipt_number}.
+    10. Click #continueBtn.
+    Output status updates: {{"status": "Filling personal information..."}}, {{"status": "Filling new address..."}}, {{"status": "Filling old address..."}}, etc.
+
+    PAGE 3 — REVIEW (review.html):
+    11. Verify the displayed data looks correct.
+    12. Check the #certify checkbox.
+    13. Type the applicant's full name in #eSignature.
+    14. Click #submitBtn.
+    Output: {{"status": "Reviewing and signing form..."}}
+
+    PAGE 4 — CONFIRMATION (confirmation.html):
+    15. Read the confirmation number displayed on the page.
+    16. Capture a screenshot.
+    Output: {{"status": "Address change submitted successfully."}}, then {{"result": "Success", "screenshot_url": "<url_if_any>"}}
+
+    As you proceed, output continuous status updates in JSON format.
     """
-    
+
     payload = {
-         "url": "https://www.uscis.gov/addresschange",
+         "url": "http://localhost:8000/static/mockups/ar11/login.html",
          "goal": goal
     }
 
