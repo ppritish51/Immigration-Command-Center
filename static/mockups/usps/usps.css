@@ -1,0 +1,366 @@
+/* USPS Tracking Mockup — Brand Styling */
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+  color: #333;
+  background: #f5f5f5;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── USPS Header ── */
+.usps-header {
+  background: #333366;
+  color: #fff;
+  padding: 0;
+}
+
+.usps-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.usps-logo {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.usps-logo span {
+  color: #fff;
+}
+
+.usps-nav {
+  display: flex;
+  gap: 24px;
+}
+
+.usps-nav a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.usps-nav a:hover {
+  color: #fff;
+}
+
+/* ── Red Accent Bar ── */
+.usps-accent {
+  background: #cc0000;
+  height: 4px;
+}
+
+/* ── Search Section ── */
+.search-section {
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 48px 24px;
+}
+
+.search-inner {
+  max-width: 700px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.search-inner h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #333366;
+  margin-bottom: 8px;
+}
+
+.search-inner p {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 24px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 0;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 2px solid #333366;
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+  outline: none;
+  color: #333;
+}
+
+.search-bar input:focus {
+  border-color: #333366;
+  box-shadow: 0 0 0 3px rgba(51, 51, 102, 0.2);
+}
+
+.search-bar button {
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  background: #333366;
+  color: #fff;
+  border: 2px solid #333366;
+  border-radius: 0 4px 4px 0;
+  cursor: pointer;
+}
+
+.search-bar button:hover {
+  background: #252550;
+}
+
+/* ── Main Content ── */
+.main-content {
+  flex: 1;
+  max-width: 800px;
+  width: 100%;
+  margin: 24px auto;
+  padding: 0 24px;
+}
+
+/* ── Status Banner ── */
+.status-banner {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 32px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+.status-icon.delivered {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.status-icon.in-transit {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.status-icon.alert {
+  background: #fce4ec;
+  color: #c62828;
+}
+
+.status-text {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.status-text.delivered { color: #2e7d32; }
+.status-text.in-transit { color: #1565c0; }
+.status-text.alert { color: #c62828; }
+
+.status-subtitle {
+  font-size: 14px;
+  color: #666;
+}
+
+/* ── Delivery Details ── */
+.delivery-details {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.delivery-details h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #333366;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #333366;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.detail-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* ── Tracking History ── */
+.tracking-history {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.tracking-history h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #333366;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #333366;
+}
+
+.tracking-event {
+  display: flex;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  position: relative;
+}
+
+.tracking-event:last-child {
+  border-bottom: none;
+}
+
+.event-marker {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ccc;
+  margin-top: 4px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.tracking-event:first-child .event-marker {
+  background: #2e7d32;
+}
+
+.event-details {
+  flex: 1;
+}
+
+.event-date {
+  font-size: 13px;
+  color: #888;
+  font-weight: 600;
+}
+
+.event-status {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin-top: 2px;
+}
+
+.event-location {
+  font-size: 13px;
+  color: #666;
+  margin-top: 2px;
+}
+
+/* ── Status Badges ── */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-delivered { background: #e8f5e9; color: #2e7d32; }
+.badge-transit { background: #e3f2fd; color: #1565c0; }
+.badge-alert { background: #fce4ec; color: #c62828; }
+
+/* ── Back Link ── */
+.back-link {
+  text-align: center;
+  margin: 24px 0;
+}
+
+.back-link a {
+  color: #333366;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.back-link a:hover {
+  text-decoration: underline;
+}
+
+/* ── Footer ── */
+.usps-footer {
+  background: #333366;
+  color: rgba(255,255,255,0.7);
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+  margin-top: auto;
+}
+
+.usps-footer a {
+  color: #fff;
+  text-decoration: none;
+}
+
+/* ── Tracking Number Display ── */
+.tracking-number-display {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.tracking-number-display strong {
+  color: #333;
+  font-family: monospace;
+  font-size: 15px;
+}

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review — e-Request — USCIS</title>
+  <link rel="stylesheet" href="../ar11/mockup.css">
+</head>
+<body>
+
+  <!-- Government Banner -->
+  <div class="gov-banner">
+    <span class="flag" aria-hidden="true"></span>
+    An official website of the United States government
+  </div>
+
+  <!-- USCIS Header -->
+  <header class="uscis-header">
+    <span class="seal" aria-hidden="true">&#9733;</span>
+    <div class="header-text">
+      <span class="dept-name">U.S. Department of Homeland Security</span>
+      <span class="agency-name">U.S. Citizenship and Immigration Services</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav class="uscis-nav">
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#" class="active">e-Request</a></li>
+      <li><a href="#">Case Status</a></li>
+    </ul>
+  </nav>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="steps">
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Introduction</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Form</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step active">
+        <span class="step-number">3</span>
+        <span class="step-label">Review</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">4</span>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <h1 class="page-title">Review Your Inquiry</h1>
+    <p class="page-subtitle">Please verify all information before submitting.</p>
+
+    <div class="card">
+      <div class="card-header">Inquiry Details</div>
+
+      <div class="review-section">
+        <h3>Inquiry Type</h3>
+        <table class="review-table">
+          <tr><td>Type</td><td id="rev-inquiryType">—</td></tr>
+          <tr><td>Submitted By</td><td id="rev-inquirerType">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>Case Information</h3>
+        <table class="review-table">
+          <tr><td>Receipt Number</td><td id="rev-receiptNumber">—</td></tr>
+          <tr><td>Form Type</td><td id="rev-formType">—</td></tr>
+          <tr><td>A-Number</td><td id="rev-aNumber">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>Contact Information</h3>
+        <table class="review-table">
+          <tr><td>Name</td><td><span id="rev-contactFirstName">—</span> <span id="rev-contactLastName"></span></td></tr>
+          <tr><td>Address</td><td id="rev-contactAddress">—</td></tr>
+          <tr><td>Phone</td><td id="rev-contactPhone">—</td></tr>
+          <tr><td>Email</td><td id="rev-contactEmail">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>Representative Information</h3>
+        <table class="review-table">
+          <tr><td>Law Firm</td><td id="rev-firmName">—</td></tr>
+          <tr><td>G-28 on File</td><td id="rev-g28Filed">—</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="checkbox-group">
+        <input type="checkbox" id="certify">
+        <label for="certify">I certify, under penalty of perjury under the laws of the United States, that the information provided is true and correct to the best of my knowledge and belief.</label>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <a href="form.html" class="btn btn-secondary">Go Back and Edit</a>
+      <button id="submitBtn" class="btn btn-primary" onclick="handleSubmit()">Submit Inquiry</button>
+    </div>
+
+    <div style="height: 32px;"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    U.S. Citizenship and Immigration Services &mdash; An official website of the U.S. Department of Homeland Security
+  </footer>
+
+  <script src="erequest.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      renderReview();
+    });
+
+    function handleSubmit() {
+      var certify = document.getElementById('certify');
+      if (!certify.checked) {
+        alert('You must certify the information before submitting.');
+        return;
+      }
+      window.location.href = 'confirmation.html';
+    }
+  </script>
+
+</body>
+</html>

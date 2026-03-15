@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AR-11 Change of Address — myUSCIS</title>
+  <link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+
+  <!-- Government Banner -->
+  <div class="gov-banner">
+    <span class="flag" aria-hidden="true"></span>
+    An official website of the United States government
+  </div>
+
+  <!-- USCIS Header -->
+  <header class="uscis-header">
+    <span class="seal" aria-hidden="true">&#9733;</span>
+    <div class="header-text">
+      <span class="dept-name">U.S. Department of Homeland Security</span>
+      <span class="agency-name">U.S. Citizenship and Immigration Services</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav class="uscis-nav">
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#" class="active">Change of Address (AR-11)</a></li>
+      <li><a href="#">My Account</a></li>
+    </ul>
+  </nav>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="steps">
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Sign In</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step active">
+        <span class="step-number">2</span>
+        <span class="step-label">Form</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">3</span>
+        <span class="step-label">Review</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">4</span>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <h1 class="page-title">AR-11 — Alien's Change of Address</h1>
+    <p class="page-subtitle">Complete all required fields below. Fields marked with <span style="color:#d63e04;">*</span> are required.</p>
+
+    <div class="alert alert-info">
+      <strong>Important:</strong> Federal regulations (8 CFR 265.1) require most non-U.S. citizens to report a change of address within 10 days of moving.
+    </div>
+
+    <!-- Section 1: Personal Information -->
+    <fieldset>
+      <legend>Section 1 — Personal Information</legend>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="lastName">Last Name <span class="required">*</span></label>
+          <input type="text" id="lastName" required placeholder="e.g., Garcia">
+          <span class="error-msg">Last name is required.</span>
+        </div>
+        <div class="form-group">
+          <label for="firstName">First Name <span class="required">*</span></label>
+          <input type="text" id="firstName" required placeholder="e.g., Maria">
+          <span class="error-msg">First name is required.</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="middleName">Middle Name</label>
+          <input type="text" id="middleName" placeholder="e.g., Elena">
+        </div>
+        <div class="form-group">
+          <label for="dob">Date of Birth <span class="required">*</span></label>
+          <input type="date" id="dob" required>
+          <span class="error-msg">Date of birth is required.</span>
+        </div>
+      </div>
+
+      <div class="form-group" style="max-width: 300px;">
+        <label for="aNumber">USCIS A-Number</label>
+        <input type="text" id="aNumber" placeholder="e.g., A-123-456-789">
+        <span class="hint">9-digit number on your immigration documents (optional).</span>
+      </div>
+    </fieldset>
+
+    <!-- Section 2: New Address -->
+    <fieldset>
+      <legend>Section 2 — New (Current) Address</legend>
+
+      <div class="form-group">
+        <label for="newStreet">Street Address <span class="required">*</span></label>
+        <input type="text" id="newStreet" required placeholder="e.g., 1234 Main St, Apt 5B">
+        <span class="error-msg">Street address is required.</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="newCity">City <span class="required">*</span></label>
+          <input type="text" id="newCity" required placeholder="e.g., Los Angeles">
+          <span class="error-msg">City is required.</span>
+        </div>
+        <div class="form-group">
+          <label for="newState">State <span class="required">*</span></label>
+          <select id="newState" data-states required>
+          </select>
+          <span class="error-msg">State is required.</span>
+        </div>
+        <div class="form-group">
+          <label for="newZip">ZIP Code <span class="required">*</span></label>
+          <input type="text" id="newZip" required placeholder="e.g., 90001" maxlength="10">
+          <span class="error-msg">ZIP code is required.</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Section 3: Previous Address -->
+    <fieldset>
+      <legend>Section 3 — Previous Address</legend>
+
+      <div class="form-group">
+        <label for="oldStreet">Street Address</label>
+        <input type="text" id="oldStreet" placeholder="e.g., 5678 Oak Ave">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="oldCity">City</label>
+          <input type="text" id="oldCity" placeholder="e.g., San Francisco">
+        </div>
+        <div class="form-group">
+          <label for="oldState">State</label>
+          <select id="oldState" data-states>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="oldZip">ZIP Code</label>
+          <input type="text" id="oldZip" placeholder="e.g., 94102" maxlength="10">
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Section 4: Receipt Numbers -->
+    <fieldset>
+      <legend>Section 4 — Pending Application Receipt Numbers</legend>
+      <p class="hint mb-2">Enter the receipt number(s) for any pending USCIS applications or petitions that should be updated with your new address.</p>
+
+      <ul id="receiptList" class="receipt-list">
+        <li>
+          <div class="form-group">
+            <label for="receiptNumber1">Receipt Number 1</label>
+            <input type="text" id="receiptNumber1" placeholder="e.g., WAC-XX-XXX-XXXXX">
+          </div>
+        </li>
+      </ul>
+      <button type="button" id="addReceiptBtn" class="btn-link" onclick="addReceiptField()">+ Add another receipt number</button>
+    </fieldset>
+
+    <!-- Actions -->
+    <div class="btn-group">
+      <button id="continueBtn" class="btn btn-primary" onclick="handleContinue()">Continue to Review</button>
+      <a href="login.html" class="btn btn-secondary">Cancel</a>
+    </div>
+
+    <div style="height: 32px;"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    U.S. Citizenship and Immigration Services &mdash; An official website of the U.S. Department of Homeland Security
+  </footer>
+
+  <script src="mockup.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      loadFormData();
+    });
+
+    function handleContinue() {
+      if (!validateRequired()) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      saveFormData();
+      window.location.href = 'review.html';
+    }
+  </script>
+
+</body>
+</html>

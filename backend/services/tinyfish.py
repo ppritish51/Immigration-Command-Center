@@ -7,6 +7,9 @@ from fastapi import Request
 load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), '.env'))
 
 TINYFISH_API_KEY = os.getenv('TINYFISH_API_KEY')
+# Public base URL for mockup pages — the TinyFish agent runs in a remote cloud browser,
+# so localhost is unreachable. Set this to your ngrok/tunnel URL, e.g. https://abc123.ngrok-free.app
+PUBLIC_BASE_URL = os.getenv('PUBLIC_BASE_URL', 'http://localhost:8000')
 
 async def stream_ar11_agent(receipt_number: str, old_address: str, new_address: str, request: Request):
     """
@@ -22,32 +25,49 @@ async def stream_ar11_agent(receipt_number: str, old_address: str, new_address: 
     # We craft a very specific, deterministic prompt for the agent.
     # We ask it to output clear status steps so the UI can look good.
     goal = f"""
-    You are an automation agent for an Immigration Law Firm. 
-    Your objective is to navigate the USCIS AR-11 Change of Address portal on behalf of an applicant.
-    
-    1. Navigate to the official USCIS Change of Address form.
-    2. Read the warnings and select 'Yes' for 'Is this for a pending application'.
-    3. The receipt number you need to update is: {receipt_number}.
-    4. The old address is: {old_address}.
-    5. The new address is: {new_address}.
-    6. Fill all necessary fields as required. 
-    
-    # --- NEW MANUAL PAUSE CONTROLS ---
-    SECURITY REVIEW PROTOCOL:
-    If you encounter a website security check or verification screen, DO NOT click or attempt to solve it. 
-    Instead, output {{"status": "Waiting for Human to complete verification in the video stream..."}} and do absolutely nothing. Wait indefinitely until the verification disappears from the page before resuming your tasks.
-    
-    SUBMIT PROTOCOL:
-    Once all fields are completely filled out, DO NOT click the final 'Submit' button yourself. 
-    Instead, output {{"status": "READY FOR HUMAN REVIEW. Please verify the form and manually click Submit in the video stream."}}. 
-    Do absolutely nothing and wait indefinitely. Only capture your final screenshot and exit after you detect that a human has clicked submit and the Success page has loaded.
-    
-    As you proceed, output continuous status updates in JSON: {{"status": "Connecting to USCIS..."}}, {{"status": "Filling Old Address..."}}, etc.
-    Respond with a final JSON result: {{"result": "Success", "screenshot_url": "<url_if_any>"}}
+    You are an automation agent for an Immigration Law Firm.
+    Your objective is to navigate the USCIS AR-11 Change of Address portal and submit an address change on behalf of an applicant.
+
+    The applicant data:
+    - Receipt number: {receipt_number}
+    - Old address: {old_address}
+    - New address: {new_address}
+
+    Follow these steps exactly:
+
+    PAGE 1 — LOGIN (login.html):
+    1. Fill the email field #username with "agent@lawfirm.com".
+    2. Fill the password field #password with "demo1234".
+    3. Click the #loginBtn button.
+    Output: {{"status": "Signing in to myUSCIS..."}}
+
+    PAGE 2 — FORM (form.html):
+    4. Fill #lastName with the applicant's last name (parse from the address or use "Applicant").
+    5. Fill #firstName with the applicant's first name (parse from the address or use "Test").
+    6. Fill #dob with a valid date (e.g., "1990-01-15").
+    7. Fill #newStreet, #newCity, #newState, #newZip with the new address: {new_address}.
+    8. Fill #oldStreet, #oldCity, #oldState, #oldZip with the old address: {old_address}.
+    9. Fill #receiptNumber1 with: {receipt_number}.
+    10. Click #continueBtn.
+    Output status updates: {{"status": "Filling personal information..."}}, {{"status": "Filling new address..."}}, {{"status": "Filling old address..."}}, etc.
+
+    PAGE 3 — REVIEW (review.html):
+    11. Verify the displayed data looks correct.
+    12. Check the #certify checkbox.
+    13. Type the applicant's full name in #eSignature.
+    14. Click #submitBtn.
+    Output: {{"status": "Reviewing and signing form..."}}
+
+    PAGE 4 — CONFIRMATION (confirmation.html):
+    15. Read the confirmation number displayed on the page.
+    16. Capture a screenshot.
+    Output: {{"status": "Address change submitted successfully."}}, then {{"result": "Success", "screenshot_url": "<url_if_any>"}}
+
+    As you proceed, output continuous status updates in JSON format.
     """
-    
+
     payload = {
-         "url": "https://www.uscis.gov/addresschange",
+         "url": f"{PUBLIC_BASE_URL}/static/mockups/ar11/login.html",
          "goal": goal
     }
 
@@ -82,31 +102,47 @@ async def stream_erequest_agent(receipt_number: str, g28_name: str, request: Req
     }
     
     goal = f"""
-    You are an automation agent for '{g28_name}'. 
-    Your objective is to navigate to the USCIS e-Request portal and submit a 'Non-Delivery of Card' inquiry.
-    
-    1. Navigate to the official USCIS e-Request page.
-    2. Read any warnings and proceed to the 'Non-Delivery of Card' form.
-    3. The receipt number for the missing document is: {receipt_number}.
-    4. Fill all necessary fields as required, representing the law firm '{g28_name}'.
-    5. Pause for any security checks.
-    
-    # --- NEW MANUAL PAUSE CONTROLS ---
-    SECURITY REVIEW PROTOCOL:
-    If you encounter a website security check or verification screen, DO NOT click or attempt to solve it. 
-    Instead, output {{"status": "Waiting for Human to complete verification in the video stream..."}} and do absolutely nothing. Wait indefinitely until the verification disappears from the page before resuming your tasks.
-    
-    SUBMIT PROTOCOL:
-    Once all fields are completely filled out, DO NOT click the final 'Submit' button yourself. 
-    Instead, output {{"status": "READY FOR HUMAN REVIEW. Please verify the form and manually click Submit in the video stream."}}. 
-    Do absolutely nothing and wait indefinitely. Only capture your final screenshot and exit after you detect that a human has clicked submit and the Success page has loaded.
-    
-    As you proceed, output continuous status updates in JSON: {{"status": "Navigating to e-Request..."}}, etc.
-    Respond with a final JSON result: {{"result": "Success", "screenshot_url": "<url_if_any>"}}
+    You are an automation agent for the law firm '{g28_name}'.
+    Your objective is to navigate the USCIS e-Request portal and submit a 'Non-Delivery of Card' inquiry.
+
+    The case data:
+    - Receipt number: {receipt_number}
+    - Law firm / G-28 representative: {g28_name}
+
+    Follow these steps exactly:
+
+    PAGE 1 — INTRO (intro.html):
+    1. The "Non-Delivery of Card" radio (#inquiryType) should already be pre-selected. Verify it is checked.
+    2. Click the #continueBtn button.
+    Output: {{"status": "Selecting inquiry type..."}}
+
+    PAGE 2 — FORM (form.html):
+    3. In Section 1, select the "Legal Representative" radio (#inquirerType2).
+    4. In Section 2, fill #receiptNumber with: {receipt_number}.
+    5. Select a form type from #formType (e.g., "I-765").
+    6. In Section 3, fill #contactFirstName and #contactLastName by splitting '{g28_name}' (first word = first name, rest = last name).
+    7. Fill #contactStreet with "123 Law Office Blvd", #contactCity with "Washington", select "DC" in #contactState, #contactZip with "20001".
+    8. Fill #contactPhone with "(202) 555-0100", #contactEmail with "inquiries@lawfirm.com".
+    9. In Section 4 (now visible), fill #firmName with '{g28_name}', check #g28Filed checkbox.
+    10. Click #continueBtn.
+    Output status updates: {{"status": "Filling case information..."}}, {{"status": "Filling contact details..."}}, etc.
+
+    PAGE 3 — REVIEW (review.html):
+    11. Verify the displayed data looks correct.
+    12. Check the #certify checkbox.
+    13. Click #submitBtn.
+    Output: {{"status": "Reviewing and submitting inquiry..."}}
+
+    PAGE 4 — CONFIRMATION (confirmation.html):
+    14. Read the confirmation number displayed on the page (format NDC-XXXX-XXXX).
+    15. Capture a screenshot.
+    Output: {{"status": "e-Request submitted successfully."}}, then {{"result": "Success", "screenshot_url": "<url_if_any>"}}
+
+    As you proceed, output continuous status updates in JSON format.
     """
-    
+
     payload = {
-         "url": "https://egov.uscis.gov/e-request/Intro.do",
+         "url": f"{PUBLIC_BASE_URL}/static/mockups/erequest/intro.html",
          "goal": goal
     }
 
@@ -139,26 +175,32 @@ async def stream_usps_agent(receipt_number: str, tracking_number: str, request: 
     
     goal = f"""
     You are an integration agent tracking a high-value government document.
-    Your objective is to navigate to USPS.com and pull the full tracking history for the provided number.
-    
-    1. Navigate to USPS.com.
-    2. Enter tracking number: {tracking_number} into the search field. (USCIS Receipt for context: {receipt_number}).
-    3. Pause for any intercepting modals or security layers.
-    4. Extract the current delivery status, date, and location.
-    5. Find out if the package was left with an individual or in a mailbox.
-    6. Capture a screenshot of the delivery confirmation.
+    Your objective is to look up the full tracking history for a USPS tracking number.
 
-    # --- NEW MANUAL PAUSE CONTROLS ---
-    SECURITY REVIEW PROTOCOL:
-    If you encounter a website security check or verification screen, DO NOT click or attempt to solve it. 
-    Instead, output {{"status": "Waiting for Human to complete verification in the video stream..."}} and do absolutely nothing. Wait indefinitely until the verification disappears from the page before resuming your tasks.
-    
-    As you proceed, output continuous status updates in JSON: {{"status": "Querying Tracking ID..."}}, etc.
-    Respond with a final JSON result: {{"result": "Package status details...", "screenshot_url": "<url_if_any>"}}
+    The tracking data:
+    - Tracking number: {tracking_number}
+    - USCIS Receipt (for context): {receipt_number}
+
+    Follow these steps exactly:
+
+    PAGE 1 — TRACKING SEARCH (tracking.html):
+    1. Fill the #trackingInput field with: {tracking_number}.
+    2. Click the #trackBtn button.
+    Output: {{"status": "Entering tracking number..."}}
+
+    PAGE 2 — RESULTS (results.html):
+    3. Read the delivery status from #deliveryStatus.
+    4. Read the delivery date/time from #deliveryDate.
+    5. Read the delivery location from #deliveryLocation.
+    6. Read how the package was left from #deliveryMethod.
+    7. Capture a screenshot of the full results page.
+    Output: {{"status": "Reading tracking results..."}}, then {{"result": "Delivered — <date>, <location>, <method>", "screenshot_url": "<url_if_any>"}}
+
+    As you proceed, output continuous status updates in JSON format.
     """
-    
+
     payload = {
-         "url": "https://tools.usps.com/go/TrackConfirmAction_input",
+         "url": f"{PUBLIC_BASE_URL}/static/mockups/usps/tracking.html",
          "goal": goal
     }
 

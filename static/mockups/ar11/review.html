@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review — AR-11 Change of Address — myUSCIS</title>
+  <link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+
+  <!-- Government Banner -->
+  <div class="gov-banner">
+    <span class="flag" aria-hidden="true"></span>
+    An official website of the United States government
+  </div>
+
+  <!-- USCIS Header -->
+  <header class="uscis-header">
+    <span class="seal" aria-hidden="true">&#9733;</span>
+    <div class="header-text">
+      <span class="dept-name">U.S. Department of Homeland Security</span>
+      <span class="agency-name">U.S. Citizenship and Immigration Services</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav class="uscis-nav">
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#" class="active">Change of Address (AR-11)</a></li>
+      <li><a href="#">My Account</a></li>
+    </ul>
+  </nav>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="steps">
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Sign In</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step completed">
+        <span class="step-number">&#10003;</span>
+        <span class="step-label">Form</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step active">
+        <span class="step-number">3</span>
+        <span class="step-label">Review</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">4</span>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <h1 class="page-title">Review Your Information</h1>
+    <p class="page-subtitle">Please verify that all information below is correct before submitting.</p>
+
+    <div class="alert alert-warning">
+      <strong>Notice:</strong> By submitting this form, you certify under penalty of perjury that the information provided is true and correct.
+    </div>
+
+    <!-- Personal Information -->
+    <div class="card">
+      <div class="review-section">
+        <h3>Personal Information</h3>
+        <table class="review-table">
+          <tr><td>Last Name</td><td id="rev-lastName">—</td></tr>
+          <tr><td>First Name</td><td id="rev-firstName">—</td></tr>
+          <tr><td>Middle Name</td><td id="rev-middleName">—</td></tr>
+          <tr><td>Date of Birth</td><td id="rev-dob">—</td></tr>
+          <tr><td>A-Number</td><td id="rev-aNumber">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>New (Current) Address</h3>
+        <table class="review-table">
+          <tr><td>Street Address</td><td id="rev-newStreet">—</td></tr>
+          <tr><td>City</td><td id="rev-newCity">—</td></tr>
+          <tr><td>State</td><td id="rev-newState">—</td></tr>
+          <tr><td>ZIP Code</td><td id="rev-newZip">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>Previous Address</h3>
+        <table class="review-table">
+          <tr><td>Street Address</td><td id="rev-oldStreet">—</td></tr>
+          <tr><td>City</td><td id="rev-oldCity">—</td></tr>
+          <tr><td>State</td><td id="rev-oldState">—</td></tr>
+          <tr><td>ZIP Code</td><td id="rev-oldZip">—</td></tr>
+        </table>
+      </div>
+
+      <div class="review-section">
+        <h3>Pending Application Receipt Numbers</h3>
+        <table class="review-table">
+          <tr><td>Receipt Number(s)</td><td id="rev-receipts">—</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Certification -->
+    <div class="card">
+      <div class="card-header">Certification & E-Signature</div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="certify">
+        <label for="certify">
+          I certify, under penalty of perjury under the laws of the United States of America, that the information provided with this change of address is true and correct. I authorize USCIS to update my address of record for all pending applications and petitions listed above.
+        </label>
+      </div>
+
+      <div class="form-group" style="max-width: 400px;">
+        <label for="eSignature">E-Signature (type your full legal name) <span class="required">*</span></label>
+        <input type="text" id="eSignature" placeholder="e.g., Maria Elena Garcia">
+        <span class="hint">By typing your name, you are electronically signing this form.</span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="btn-group">
+      <button id="submitBtn" class="btn btn-primary" onclick="handleSubmit()">Submit Change of Address</button>
+      <a href="form.html" class="btn btn-secondary">Go Back and Edit</a>
+    </div>
+
+    <div style="height: 32px;"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    U.S. Citizenship and Immigration Services &mdash; An official website of the U.S. Department of Homeland Security
+  </footer>
+
+  <script src="mockup.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      renderReview();
+    });
+
+    function handleSubmit() {
+      var certify = document.getElementById('certify');
+      var eSig = document.getElementById('eSignature');
+
+      if (!certify.checked) {
+        alert('You must check the certification checkbox before submitting.');
+        return;
+      }
+      if (!eSig.value.trim()) {
+        eSig.classList.add('error');
+        alert('Please type your full legal name as your e-signature.');
+        return;
+      }
+
+      // Save signature data
+      var data = getFormData();
+      data.eSignature = eSig.value.trim();
+      data.certify = true;
+      sessionStorage.setItem('ar11_data', JSON.stringify(data));
+
+      window.location.href = 'confirmation.html';
+    }
+  </script>
+
+</body>
+</html>

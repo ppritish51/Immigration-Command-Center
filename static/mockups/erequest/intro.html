@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>e-Request — USCIS</title>
+  <link rel="stylesheet" href="../ar11/mockup.css">
+</head>
+<body>
+
+  <!-- Government Banner -->
+  <div class="gov-banner">
+    <span class="flag" aria-hidden="true"></span>
+    An official website of the United States government
+  </div>
+
+  <!-- USCIS Header -->
+  <header class="uscis-header">
+    <span class="seal" aria-hidden="true">&#9733;</span>
+    <div class="header-text">
+      <span class="dept-name">U.S. Department of Homeland Security</span>
+      <span class="agency-name">U.S. Citizenship and Immigration Services</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav class="uscis-nav">
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#" class="active">e-Request</a></li>
+      <li><a href="#">Case Status</a></li>
+    </ul>
+  </nav>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="steps">
+      <div class="step active">
+        <span class="step-number">1</span>
+        <span class="step-label">Introduction</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">2</span>
+        <span class="step-label">Form</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">3</span>
+        <span class="step-label">Review</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">4</span>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <h1 class="page-title">e-Request</h1>
+    <p class="page-subtitle">Submit an inquiry regarding your immigration case.</p>
+
+    <div class="alert alert-warning">
+      <strong>Paperwork Reduction Act Notice:</strong> An agency may not conduct or sponsor an information collection and a person is not required to respond to a collection of information unless it displays a currently valid OMB control number. The public reporting burden for this collection of information is estimated at 20 minutes per response.
+    </div>
+
+    <div class="alert alert-info">
+      <strong>Privacy Act Notice:</strong> The information you provide on this form is used to process your inquiry. Providing this information is voluntary; however, failure to provide the requested information may delay or prevent the processing of your inquiry.
+    </div>
+
+    <div class="card">
+      <div class="card-header">Select Inquiry Type</div>
+
+      <div class="form-group">
+        <label>What type of inquiry would you like to submit?</label>
+        <div style="margin-top: 12px;">
+          <div style="margin-bottom: 8px;">
+            <input type="radio" name="inquiryType" id="inquiryType" value="Non-Delivery of Card" checked>
+            <label for="inquiryType" style="display: inline; font-weight: 400; margin-left: 4px;">Non-Delivery of Card (NDC)</label>
+          </div>
+          <div style="margin-bottom: 8px;">
+            <input type="radio" name="inquiryType" id="inquiryType2" value="Case Outside Processing Time">
+            <label for="inquiryType2" style="display: inline; font-weight: 400; margin-left: 4px;">Case Outside Normal Processing Time</label>
+          </div>
+          <div style="margin-bottom: 8px;">
+            <input type="radio" name="inquiryType" id="inquiryType3" value="Expedite Request">
+            <label for="inquiryType3" style="display: inline; font-weight: 400; margin-left: 4px;">Expedite Request</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button id="continueBtn" class="btn btn-primary" onclick="handleContinue()">Continue</button>
+    </div>
+
+    <div style="height: 32px;"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    U.S. Citizenship and Immigration Services &mdash; An official website of the U.S. Department of Homeland Security
+  </footer>
+
+  <script src="erequest.js"></script>
+  <script>
+    function handleContinue() {
+      saveFormData();
+      window.location.href = 'form.html';
+    }
+  </script>
+
+</body>
+</html>

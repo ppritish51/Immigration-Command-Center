@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — myUSCIS</title>
+  <link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+
+  <!-- Government Banner -->
+  <div class="gov-banner">
+    <span class="flag" aria-hidden="true"></span>
+    An official website of the United States government
+  </div>
+
+  <!-- USCIS Header -->
+  <header class="uscis-header">
+    <span class="seal" aria-hidden="true">&#9733;</span>
+    <div class="header-text">
+      <span class="dept-name">U.S. Department of Homeland Security</span>
+      <span class="agency-name">U.S. Citizenship and Immigration Services</span>
+    </div>
+  </header>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="steps">
+      <div class="step active">
+        <span class="step-number">1</span>
+        <span class="step-label">Sign In</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">2</span>
+        <span class="step-label">Form</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">3</span>
+        <span class="step-label">Review</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <span class="step-number">4</span>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Form -->
+  <div class="login-wrapper">
+    <div class="login-card">
+      <h2>Sign in to myUSCIS</h2>
+      <p class="login-subtitle">Access your USCIS online account to change your address.</p>
+
+      <div class="form-group">
+        <label for="username">Email Address <span class="required">*</span></label>
+        <input type="email" id="username" placeholder="you@example.com" autocomplete="username">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password <span class="required">*</span></label>
+        <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+      </div>
+
+      <button id="loginBtn" class="btn btn-primary" onclick="handleLogin()">Sign In</button>
+
+      <p class="mt-2" style="font-size:13px; color:#71767a; text-align:center;">
+        This is a demonstration environment for authorized use only.
+      </p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    U.S. Citizenship and Immigration Services &mdash; An official website of the U.S. Department of Homeland Security
+  </footer>
+
+  <script src="mockup.js"></script>
+  <script>
+    function handleLogin() {
+      var user = document.getElementById('username').value.trim();
+      var pass = document.getElementById('password').value.trim();
+      if (!user || !pass) {
+        alert('Please enter both email and password.');
+        return;
+      }
+      // No real auth — just navigate
+      window.location.href = 'form.html';
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleLogin();
+    });
+  </script>
+
+</body>
+</html>

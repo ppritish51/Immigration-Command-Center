@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracking Results — USPS</title>
+  <link rel="stylesheet" href="usps.css">
+</head>
+<body>
+
+  <!-- USPS Header -->
+  <header class="usps-header">
+    <div class="usps-header-inner">
+      <a href="#" class="usps-logo">USPS</a>
+      <nav class="usps-nav">
+        <a href="#">Send</a>
+        <a href="#">Receive</a>
+        <a href="#">Track</a>
+        <a href="#">Shop</a>
+      </nav>
+    </div>
+  </header>
+  <div class="usps-accent"></div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Tracking Number -->
+    <div class="tracking-number-display" id="trackingNumberDisplay">
+      Tracking Number: <strong>—</strong>
+    </div>
+
+    <!-- Status Banner -->
+    <div class="status-banner">
+      <div class="status-icon delivered">&#10003;</div>
+      <div class="status-text delivered" id="deliveryStatus">Delivered</div>
+      <div class="status-subtitle">Your item has been delivered.</div>
+    </div>
+
+    <!-- Delivery Details -->
+    <div class="delivery-details">
+      <h2>Delivery Details</h2>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="detail-label">Delivered</span>
+          <span class="detail-value" id="deliveryDate">—</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Location</span>
+          <span class="detail-value" id="deliveryLocation">—</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Left With / At</span>
+          <span class="detail-value" id="deliveryMethod">—</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Status</span>
+          <span class="badge badge-delivered">Delivered</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tracking History -->
+    <div class="tracking-history">
+      <h2>Tracking History</h2>
+      <div id="trackingTimeline"></div>
+    </div>
+
+    <!-- Back Link -->
+    <div class="back-link">
+      <a href="tracking.html">Track Another Package</a>
+    </div>
+
+    <div style="height: 32px;"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="usps-footer">
+    United States Postal Service &mdash; USPS.com is your online source for postal information and services.
+  </footer>
+
+  <script src="usps.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      renderTrackingResults();
+    });
+  </script>
+
+</body>
+</html>
